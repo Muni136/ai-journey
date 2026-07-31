@@ -33,7 +33,7 @@ AI_MEMORY_BUCKET=your-s3-bucket AI_MEMORY_REGION=us-east-1 bash setup.sh
 Clone this repo and run directly:
 
 ```bash
-git clone https://github.com/Muni136/ai-journey.git ~/Downloads/ai-memory-vault-public
+git clone https://github.com/Muni136/ai-memory-vault.git ~/Downloads/ai-memory-vault-public
 cd ~/Downloads/ai-memory-vault-public
 bash setup.sh
 ```

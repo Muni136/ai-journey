@@ -45,8 +45,8 @@ The agent queries the knowledge base before acting. So instead of starting from 
 ## Quick Start
 
 ```bash
-git clone https://github.com/Muni136/ai-journey.git
-cd ai-journey
+git clone https://github.com/Muni136/ai-memory-vault.git
+cd ai-memory-vault
 bash setup.sh
 ```
 
