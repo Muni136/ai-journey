@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Memory Vault — Why It Matters</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e8eaf0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 64px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    .header h1 span {
+      color: #6ee7b7;
+    }
+    .header p {
+      margin-top: 10px;
+      font-size: 1.05rem;
+      color: #8b92a5;
+    }
+
+    /* ── Column headers ── */
+    .col-headers {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 1100px;
+      margin-bottom: 8px;
+    }
+    .col-headers div {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 0;
+      border-radius: 8px;
+    }
+    .col-aspect { color: #8b92a5; }
+    .col-without {
+      background: #2a1f1f;
+      color: #f87171;
+    }
+    .col-with {
+      background: #1a2e26;
+      color: #6ee7b7;
+    }
+
+    /* ── Comparison rows ── */
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .cell {
+      padding: 16px 20px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    .cell-aspect {
+      background: #1c1f2b;
+      border: 1px solid #2a2d3e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #c5c9d8;
+    }
+    .cell-aspect .icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .cell-without {
+      background: #1e1515;
+      border: 1px solid #3d2020;
+      color: #fca5a5;
+    }
+    .cell-with {
+      background: #111e19;
+      border: 1px solid #1e4035;
+      color: #a7f3d0;
+    }
+
+    /* highlight key phrases */
+    .cell-without strong { color: #f87171; }
+    .cell-with strong    { color: #34d399; }
+
+    /* ── Bottom callout ── */
+    .callout {
+      margin-top: 48px;
+      max-width: 1100px;
+      width: 100%;
+      background: linear-gradient(135deg, #1a2e26 0%, #1c2238 100%);
+      border: 1px solid #2a4a3a;
+      border-radius: 14px;
+      padding: 28px 36px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .callout-item {
+      text-align: center;
+    }
+    .callout-item .num {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      line-height: 1;
+    }
+    .callout-item .label {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: #8b92a5;
+      line-height: 1.4;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 36px;
+      font-size: 0.78rem;
+      color: #4a5068;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>AI Memory Vault — <span>Why It Matters</span></h1>
+    <p>Agentic shared memory across the team vs. starting from zero every session</p>
+  </div>
+
+  <div class="col-headers">
+    <div class="col-aspect">Aspect</div>
+    <div class="col-without">❌ &nbsp;Without Shared Memory</div>
+    <div class="col-with">✅ &nbsp;With Shared Memory</div>
+  </div>
+
+  <div class="rows">
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">🚀</span>Session Start</div>
+      <div class="cell cell-without"><strong>Zero context</strong> — model only knows what's typed in the chat</div>
+      <div class="cell cell-with">Team knowledge <strong>auto-loaded</strong> before the first question is answered</div>
+    </div>
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">👤</span>New Developer</div>
+      <div class="cell cell-without"><strong>Weeks of ramp-up</strong> — reads code, asks teammates, rediscovers known patterns</div>
+      <div class="cell cell-with">Gets <strong>senior-dev context on day 1</strong> — past investigations, decisions, known bugs all queryable</div>
+    </div>
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">🔁</span>Repeated Investigations</div>
+      <div class="cell cell-without">Same bug <strong>investigated multiple times</strong> independently by different people</div>
+      <div class="cell cell-with">Memory hit surfaces <strong>prior root cause instantly</strong> — second dev skips re-investigation entirely</div>
+    </div>
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">🔍</span>Investigation Quality</div>
+      <div class="cell cell-without">Generic answers based on <strong>model training data</strong> — not your actual system</div>
+      <div class="cell cell-with">Answers grounded in <strong>your system's confirmed behavior</strong> — prefixed "From team memory:"</div>
+    </div>
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">👥</span>Team Visibility</div>
+      <div class="cell cell-without"><strong>No visibility</strong> into what teammates investigated — Slack threads, scattered notes</div>
+      <div class="cell cell-with"><strong>Real-time shared view</strong> — Team tab shows all developers' findings as they push</div>
+    </div>
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">🏷️</span>Knowledge Tagging</div>
+      <div class="cell cell-without"><strong>Manual, inconsistent</strong> — each person labels differently or not at all</div>
+      <div class="cell cell-with"><strong>Auto-inferred scope</strong> via RAG + keyword analysis — just run <code>mem update</code></div>
+    </div>
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">🔗</span>Cross-Ticket Context</div>
+      <div class="cell cell-without">Each ticket is <strong>isolated</strong> — no connection to related past work</div>
+      <div class="cell cell-with">FTS + semantic search <strong>surfaces related findings</strong> automatically when a ticket is mentioned</div>
+    </div>
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">🚌</span>Bus Factor</div>
+      <div class="cell cell-without">Senior dev leaves → <strong>knowledge walks out the door</strong></div>
+      <div class="cell cell-with">Knowledge <strong>stays in the vault</strong> regardless of team changes</div>
+    </div>
+
+    <div class="row">
+      <div class="cell cell-aspect"><span class="icon">⚙️</span>Developer Effort</div>
+      <div class="cell cell-without">Constant context-setting — <strong>repeat yourself every session</strong></div>
+      <div class="cell cell-with"><strong>0 habits to form</strong> — agent prompts you after every task. You just say yes.</div>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    <div class="callout-item">
+      <div class="num">0</div>
+      <div class="label">Re-investigations<br>for known root causes</div>
+    </div>
+    <div class="callout-item">
+      <div class="num">Day 1</div>
+      <div class="label">New devs get senior-level<br>system context immediately</div>
+    </div>
+    <div class="callout-item">
+      <div class="num">0 habit changes</div>
+      <div class="label">Agent prompts you after every task.<br>You just say yes.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    AI Memory Vault &nbsp;·&nbsp; SQLite + ChromaDB + DynamoDB &nbsp;·&nbsp; MIT License
+  </div>
+
+</body>
+</html>

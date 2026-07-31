@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Memory Vault</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #111B40;
+      --blue:      #304CB2;
+      --slate:     #5E7E94;
+      --red:       #D5152E;
+      --yellow:    #FFBF27;
+      --gray:      #E5E3E3;
+      --white:     #FFFFFF;
+      --navy-light:#1C2B5E;
+      --card-bg:   #182050;
+      --border:    #2A3B72;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ───────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      border-bottom: 2px solid var(--blue);
+      padding: 24px 40px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .header-left h1 span {
+      color: var(--yellow);
+    }
+
+    .header-left p {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--slate);
+      letter-spacing: 0.3px;
+    }
+
+    .header-badge {
+      background: var(--blue);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+      align-self: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Stats Bar ────────────────────────────────────── */
+    #stats-bar {
+      background: var(--navy-light);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    #stats-bar .stats-label {
+      color: var(--slate);
+      font-weight: 600;
+      margin-right: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .scope-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .scope-pill:hover { opacity: 0.8; }
+    .scope-pill .pill-count {
+      background: rgba(255,255,255,0.25);
+      border-radius: 8px;
+      padding: 0 5px;
+      font-size: 10px;
+    }
+
+    /* ── Main ─────────────────────────────────────────── */
+    main {
+      flex: 1;
+      padding: 28px 40px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── Search Panel ─────────────────────────────────── */
+    .search-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .mode-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--slate);
+      margin-right: 4px;
+    }
+
+    .mode-btn {
+      padding: 7px 18px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--gray);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-btn:hover { border-color: var(--blue); color: var(--white); }
+    .mode-btn.active { background: var(--blue); border-color: var(--blue); color: var(--white); }
+    .mode-btn.active.smart  { background: var(--blue); border-color: var(--blue); }
+    .mode-btn.active.rag    { background: var(--slate); border-color: var(--slate); }
+    .mode-btn.active.recent { background: var(--navy-light); border-color: var(--yellow); color: var(--yellow); }
+    .mode-btn.active.shared { background: #2a7a4b; border-color: #2a7a4b; color: var(--white); }
+
+    /* ── Developer badge ──────────────────────────────── */
+    .dev-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: rgba(255,191,39,0.15);
+      color: var(--yellow);
+      border: 1px solid rgba(255,191,39,0.3);
+      margin-left: auto;
+    }
+
+    /* ── Shared stats bar ─────────────────────────────── */
+    .shared-stats {
+      display: none;
+      background: rgba(42,122,75,0.15);
+      border: 1px solid rgba(42,122,75,0.4);
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #7ecf9f;
+    }
+    .shared-stats.visible { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* ── Tier trace badge ─────────────────────────────── */
+    .tier-trace {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      background: var(--navy-light);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      color: var(--slate);
+      margin-bottom: 14px;
+    }
+    .tier-step {
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+    .tier-step.hit  { background: var(--blue);  color: var(--white); }
+    .tier-step.miss { background: #333; color: #888; text-decoration: line-through; }
+    .tier-step.skip { color: #666; }
+
+    .mode-info {
+      font-size: 11px;
+      color: var(--slate);
+      margin-left: auto;
+      font-style: italic;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    #scope-select {
+      background: var(--navy);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--white);
+      font-size: 13px;
+      padding: 10px 12px;
+      min-width: 160px;
+      cursor: pointer;
+    }
+    #scope-select:focus { outline: none; border-color: var(--blue); }
+
+    #query-input {
+      flex: 1;
+      background: var(--navy);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--white);
+      font-size: 14px;
+      padding: 10px 16px;
+      transition: border-color 0.15s;
+    }
+    #query-input::placeholder { color: var(--slate); }
+    #query-input:focus { outline: none; border-color: var(--blue); }
+
+    #search-btn {
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    #search-btn:hover { background: #3d5fd4; }
+    #search-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Results Header ───────────────────────────────── */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .results-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--slate);
+    }
+
+    .results-meta {
+      font-size: 12px;
+      color: var(--slate);
+    }
+
+    .results-meta .count-badge {
+      background: var(--blue);
+      color: var(--white);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+
+    /* ── Spinner ──────────────────────────────────────── */
+    #spinner {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      color: var(--slate);
+    }
+    .spinner-ring {
+      display: inline-block;
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error Banner ─────────────────────────────────── */
+    #error-banner {
+      display: none;
+      background: rgba(213,21,46,0.15);
+      border: 1px solid var(--red);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #ff8a96;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    /* ── Empty State ──────────────────────────────────── */
+    #empty-state {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--slate);
+    }
+    #empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    #empty-state p { font-size: 14px; }
+
+    /* ── Result Cards ─────────────────────────────────── */
+    #results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      transition: border-color 0.15s, transform 0.1s;
+      position: relative;
+    }
+    .result-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scope-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 9px;
+      border-radius: 10px;
+      color: var(--white);
+    }
+
+    .type-tag {
+      font-size: 11px;
+      color: var(--slate);
+      background: rgba(94,126,148,0.2);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .tags-text {
+      font-size: 11px;
+      color: var(--yellow);
+      margin-left: auto;
+      text-align: right;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-content {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--gray);
+    }
+    .card-content.truncated { 
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .expand-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .expand-btn:hover { color: #6a8ff5; }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-time {
+      font-size: 11px;
+      color: var(--slate);
+    }
+
+    .similarity-badge {
+      font-size: 11px;
+      background: rgba(94,126,148,0.25);
+      color: var(--slate);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .similarity-badge.high { background: rgba(48,76,178,0.3); color: #8aa4ff; }
+
+    /* ── Summary Panel ────────────────────────────────── */
+    .summary-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--slate);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .summary-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+    .jira-btn { border-color: var(--blue); color: #8aa4ff; }
+    .jira-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 40px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--slate);
+      background: var(--navy-light);
+    }
+    footer span { color: var(--blue); font-weight: 600; }
+
+    /* ── Scope colors — customize for your team's scopes ─── */
+    .sc-infra              { background: #606060; }
+    .sc-pipeline           { background: #2a7a4b; }
+    .sc-shared             { background: #7a4b9e; }
+    .sc-default            { background: #304CB2; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="header-left">
+    <h1>AI Memory <span>Vault</span></h1>
+    <p>Team Knowledge Search &nbsp;·&nbsp; Powered by FTS + RAG &nbsp;·&nbsp; Zero API Cost</p>
+  </div>
+  <div class="header-badge">🧠 AI Memory Vault</div>
+</header>
+
+<!-- ── Stats Bar ── -->
+<div id="stats-bar">
+  <span class="stats-label">Knowledge Base:</span>
+  <span id="stats-total" style="color:var(--white);font-weight:700;">—</span>
+  <span style="color:var(--slate)">active rows &nbsp;·&nbsp;</span>
+  <span id="stats-pills"></span>
+</div>
+
+<!-- ── Main ── -->
+<main>
+
+  <!-- Search Panel -->
+  <div class="search-panel">
+    <div class="mode-row">
+      <span class="mode-label">Mode:</span>
+      <button class="mode-btn smart active" data-mode="smart" onclick="setMode('smart', this)">
+        ⚡ Smart (FTS → RAG)
+      </button>
+      <button class="mode-btn" data-mode="fts" onclick="setMode('fts', this)">
+        🔍 FTS Only
+      </button>
+      <button class="mode-btn rag" data-mode="rag" onclick="setMode('rag', this)">
+        🧠 RAG Only
+      </button>
+      <button class="mode-btn recent" data-mode="recent" onclick="setMode('recent', this)">
+        🕐 Recent
+      </button>
+      <button class="mode-btn shared" data-mode="shared" onclick="setMode('shared', this)">
+        🌐 Shared (DDB)
+      </button>
+      <span class="mode-info" id="mode-info">FTS first → auto-fallback to RAG if no exact match found</span>
+    </div>
+    <div class="search-row">
+      <select id="scope-select">
+        <option value="">All Scopes</option>
+        <option value="infra">infra</option>
+        <option value="pipeline">pipeline</option>
+        <option value="shared">shared</option>
+      </select>
+      <input id="query-input" type="text"
+        placeholder="Search: TICKET-123, architecture decision, known bug, deployment..."
+        onkeydown="if(event.key==='Enter') doSearch()" />
+      <button id="search-btn" onclick="doSearch()">Search</button>
+    </div>
+  </div>
+
+  <!-- Tier trace -->
+  <div id="tier-trace" style="display:none"></div>
+
+  <!-- Shared DDB stats -->
+  <div id="shared-stats-bar" class="shared-stats"></div>
+
+  <!-- Error -->
+  <div id="error-banner"></div>
+
+  <!-- Results header -->
+  <div class="results-header">
+    <span class="results-title">Results</span>
+    <span class="results-meta" id="results-meta"></span>
+  </div>
+
+  <!-- Spinner -->
+  <div id="spinner">
+    <div class="spinner-ring"></div>
+    <div>Searching knowledge base...</div>
+  </div>
+
+  <!-- Empty -->
+  <div id="empty-state">
+    <div class="empty-icon">🔭</div>
+    <p>No results found. Try a different query or switch to RAG for semantic search.</p>
+  </div>
+
+  <!-- Results -->
+  <div id="results-list"></div>
+
+</main>
+
+<!-- ── Footer ── -->
+<footer>
+  <span>AI Memory Vault</span> &nbsp;·&nbsp; SQLite + ChromaDB + DynamoDB &nbsp;·&nbsp;
+  Open Source · MIT License
+</footer>
+
+<script>
+  // ── State ──────────────────────────────────────────────
+  let currentMode = 'smart';
+
+  const modeInfoMap = {
+    smart:  'FTS first → auto-fallback to RAG if no exact match found',
+    fts:    'Exact keyword match only — book index, zero compute',
+    rag:    'Semantic similarity only — local AI model, best for concepts',
+    recent: 'Latest rows ordered by date · no query needed',
+    shared: 'Query shared team DynamoDB — see what your whole team knows',
+  };
+
+  const scopeColors = {
+    'infra':    'sc-infra',
+    'pipeline': 'sc-pipeline',
+    'shared':   'sc-shared',
+  };
+
+  // ── Mode toggle ─────────────────────────────────────────
+  function setMode(mode, btn) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('mode-info').textContent = modeInfoMap[mode] || '';
+
+    const qi = document.getElementById('query-input');
+    if (mode === 'recent') {
+      qi.placeholder = 'No query needed — showing latest rows';
+      qi.disabled = true;
+      doSearch();
+    } else if (mode === 'shared') {
+      qi.placeholder = 'Search team knowledge: TICKET-123, architecture, known bugs...';
+      qi.disabled = false;
+      loadSharedStats();
+      doSearch();
+    } else if (mode === 'smart') {
+      qi.placeholder = 'Ask anything — tries FTS first, falls back to RAG automatically...';
+      qi.disabled = false;
+    } else if (mode === 'fts') {
+      qi.placeholder = 'Exact search: TICKET-123, component name, config key...';
+      qi.disabled = false;
+    } else {
+      qi.placeholder = 'Semantic search: "why does X behave this way?"';
+      qi.disabled = false;
+    }
+  }
+
+  // ── Search ──────────────────────────────────────────────
+  async function doSearch() {
+    const query = document.getElementById('query-input').value.trim();
+    const scope = document.getElementById('scope-select').value;
+
+    if (currentMode !== 'recent' && currentMode !== 'shared' && !query) return;
+
+    showSpinner(true);
+    hideError();
+    clearResults();
+
+    try {
+      let res, data;
+      if (currentMode === 'shared') {
+        res  = await fetch('/search/shared', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, scope }),
+        });
+        data = await res.json();
+      } else {
+        res  = await fetch('/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, scope, mode: currentMode }),
+        });
+        data = await res.json();
+      }
+
+      if (data.error) showError(data.error);
+      renderTierTrace(data);
+      renderResults(data.results || [], data.mode, data.count);
+    } catch (e) {
+      showError('Server error: ' + e.message);
+    } finally {
+      showSpinner(false);
+    }
+  }
+
+  // ── Tier Trace ──────────────────────────────────────────
+  function renderTierTrace(data) {
+    const el = document.getElementById('tier-trace');
+    if (data.mode === 'recent' || (!data.fts_tried && !data.rag_tried)) {
+      el.style.display = 'none';
+      return;
+    }
+
+    const ftsTried = data.fts_tried;
+    const ragTried = data.rag_tried;
+    const mode     = data.mode;
+    const count    = data.count;
+
+    let html = '<span style="color:var(--slate);font-size:11px;margin-right:4px;">Lookup path:</span>';
+
+    if (ftsTried) {
+      const ftsHit = mode === 'fts' && count > 0;
+      html += `<span class="tier-step ${ftsHit ? 'hit' : 'miss'}">Step 1: FTS${ftsHit ? ' ✓' : ' — 0 results'}</span>`;
+    }
+
+    if (ftsTried && ragTried) {
+      html += '<span style="color:#555;margin:0 2px;">→</span>';
+    }
+
+    if (ragTried) {
+      const ragHit = mode === 'rag' && count > 0;
+      html += `<span class="tier-step ${ragHit ? 'hit' : 'miss'}">Step 2: RAG${ragHit ? ' ✓' : ' — 0 results'}</span>`;
+    }
+
+    if (!ftsTried && !ragTried) {
+      el.style.display = 'none';
+      return;
+    }
+
+    // Explanation
+    if (mode === 'fts') {
+      html += '<span style="color:var(--slate);margin-left:8px;">Exact match found — stopped here</span>';
+    } else if (mode === 'rag') {
+      html += '<span style="color:var(--slate);margin-left:8px;">FTS missed → escalated to semantic search</span>';
+    }
+
+    el.innerHTML = `<div class="tier-trace">${html}</div>`;
+    el.style.display = 'block';
+  }
+
+  // ── Render ──────────────────────────────────────────────
+  function renderResults(results, mode, count) {
+    const meta = document.getElementById('results-meta');
+    const list = document.getElementById('results-list');
+    const empty = document.getElementById('empty-state');
+
+    if (results.length === 0) {
+      empty.style.display = 'block';
+      meta.innerHTML = '';
+      return;
+    }
+
+    empty.style.display = 'none';
+    const modeLabel = mode || currentMode;
+    meta.innerHTML = `<span class="count-badge">${count}</span> via <strong>${modeLabel}</strong>`;
+
+    // Store result data indexed by card position for summary lookup
+    window._cardData = {};
+
+    list.innerHTML = results.map((r, i) => {
+      const scopeClass = scopeColors[r.scope] || 'sc-default';
+      const content = r.content || '';
+      const isLong = content.length > 280;
+      const truncated = isLong ? content.substring(0, 280) + '…' : content;
+      const simBadge = r.similarity != null
+        ? `<span class="similarity-badge ${r.similarity >= 70 ? 'high' : ''}">${r.similarity}% match</span>`
+        : '';
+
+      // Store data — avoids passing raw content through onclick attribute
+      window._cardData[i] = { content: r.content, tags: r.tags, type: r.type, scope: r.scope };
+
+      // Detect ticket reference for quick link
+      const ticketMatch = ((r.tags || '') + ' ' + (r.content || '')).match(/[A-Z][A-Z0-9]+-\d+/);
+      const jiraBtn = ticketMatch
+        ? `<button class="summary-btn jira-btn" title="Ticket: ${ticketMatch[0]}" onclick="copyTicket('${ticketMatch[0]}')">🎫 ${ticketMatch[0]}</button>`
+        : '';
+
+      const devBadge = r.developer
+        ? `<span class="dev-badge">👤 ${r.developer}</span>`
+        : '';
+
+      return `
+        <div class="result-card">
+          <div class="card-top">
+            <span class="scope-tag ${scopeClass}">${r.scope || 'unknown'}</span>
+            <span class="type-tag">${r.type || ''}</span>
+            <span class="tags-text" title="${escHtml(r.tags || '')}">${escHtml(r.tags || '')}</span>
+            ${devBadge}
+          </div>
+          <div class="card-content truncated" id="content-${i}">${escHtml(truncated)}</div>
+          ${isLong ? `<button class="expand-btn" id="expand-${i}" onclick="toggleExpand(${i}, window._cardData[${i}].content)">Show more ▼</button>` : ''}
+          <div class="card-footer">
+            <span class="card-time">🕐 ${r.updated_at_str || ''}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${simBadge}
+              <button class="summary-btn" id="copy-btn-${i}" onclick="copyContent(${i})" title="Copy to clipboard">
+                📋 Copy
+              </button>
+              ${jiraBtn}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleExpand(i, fullContent) {
+    const el  = document.getElementById('content-' + i);
+    const btn = document.getElementById('expand-'  + i);
+    if (el.classList.contains('truncated')) {
+      el.classList.remove('truncated');
+      el.textContent = fullContent;
+      btn.textContent = 'Show less ▲';
+    } else {
+      el.classList.add('truncated');
+      el.textContent = fullContent.substring(0, 280) + '…';
+      btn.textContent = 'Show more ▼';
+    }
+  }
+
+  // ── Shared DDB stats ────────────────────────────────────
+  async function loadSharedStats() {
+    const bar = document.getElementById('shared-stats-bar');
+    bar.classList.add('visible');
+    bar.innerHTML = '<span>Loading team stats...</span>';
+    try {
+      const res  = await fetch('/stats/shared');
+      const data = await res.json();
+      if (data.error) { bar.innerHTML = `<span>⚠ ${data.error}</span>`; return; }
+      const devPills = (data.by_developer || []).map(d =>
+        `<span style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:8px;font-weight:700;">👤 ${d.developer} <span style="opacity:0.7">${d.count}</span></span>`
+      ).join('');
+      bar.innerHTML = `<span style="font-weight:700;color:#7ecf9f;">🌐 Team Knowledge: ${data.total} rows</span>&nbsp;·&nbsp;${devPills}`;
+    } catch(e) {
+      bar.innerHTML = `<span>⚠ DDB unavailable: ${e.message}</span>`;
+    }
+  }
+
+  // ── Stats ───────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const res = await fetch('/stats');
+      const data = await res.json();
+      document.getElementById('stats-total').textContent = data.total || 0;
+      const pillsEl = document.getElementById('stats-pills');
+      pillsEl.innerHTML = (data.by_scope || []).map(s => {
+        const cls = scopeColors[s.scope] || 'sc-default';
+        return `<span class="scope-pill ${cls}" onclick="filterByScope('${s.scope}')" title="Filter to ${s.scope}">
+          ${s.scope} <span class="pill-count">${s.count}</span>
+        </span>`;
+      }).join('');
+    } catch (e) {
+      // stats unavailable — silently ignore
+    }
+  }
+
+  function filterByScope(scope) {
+    document.getElementById('scope-select').value = scope;
+    doSearch();
+  }
+
+  // ── Copy to clipboard ───────────────────────────────────
+  async function copyContent(i) {
+    const d   = window._cardData[i] || {};
+    const btn = document.getElementById('copy-btn-' + i);
+    const text = [
+      d.tags   ? `Tags: ${d.tags}`    : '',
+      d.scope  ? `Stream: ${d.scope}` : '',
+      d.type   ? `Type: ${d.type}`    : '',
+      '',
+      d.content || '',
+    ].filter(Boolean).join('\n');
+
+    try {
+      await navigator.clipboard.writeText(text);
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      btn.style.borderColor = 'var(--yellow)';
+      btn.style.color = 'var(--yellow)';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }, 1800);
+    } catch (e) {
+      btn.textContent = '✗ Failed';
+      setTimeout(() => { btn.textContent = '📋 Copy'; }, 1800);
+    }
+  }
+
+  // ── Copy ticket ID ──────────────────────────────────────
+  async function copyTicket(id) {
+    try {
+      await navigator.clipboard.writeText(id);
+    } catch(e) { /* ignore */ }
+  }
+
+  // ── Helpers ─────────────────────────────────────────────
+  function showSpinner(show) {
+    document.getElementById('spinner').style.display = show ? 'block' : 'none';
+    document.getElementById('search-btn').disabled = show;
+  }
+
+  function hideError() {
+    const el = document.getElementById('error-banner');
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-banner');
+    el.textContent = '⚠ ' + msg;
+    el.style.display = 'block';
+  }
+
+  function clearResults() {
+    document.getElementById('results-list').innerHTML = '';
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('results-meta').innerHTML = '';
+    document.getElementById('tier-trace').style.display = 'none';
+    if (currentMode !== 'shared') {
+      document.getElementById('shared-stats-bar').classList.remove('visible');
+    }
+    window._cardData = {};
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ── Init ─────────────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    loadStats();
+    // Auto-load recent on start
+    setMode('recent', document.querySelector('[data-mode="recent"]'));
+  });
+</script>
+</body>
+</html>

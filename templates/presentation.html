@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Memory Vault — Presentation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e8eaf0;
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(15,17,23,0.95);
+      border-bottom: 1px solid #1e2130;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 52px;
+      backdrop-filter: blur(8px);
+    }
+    .nav-logo { font-weight: 700; font-size: 0.95rem; color: #6ee7b7; letter-spacing: -0.3px; }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a {
+      padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 500;
+      color: #8b92a5; text-decoration: none; transition: all 0.15s;
+    }
+    .nav-links a:hover, .nav-links a.active { background: #1e2130; color: #e8eaf0; }
+    .nav-links a.active { color: #6ee7b7; }
+    .nav-back { font-size: 0.82rem; color: #4a5068; text-decoration: none; }
+    .nav-back:hover { color: #8b92a5; }
+
+    /* ── Sections ── */
+    .section {
+      min-height: 100vh; padding: 90px 48px 64px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-bottom: 1px solid #1a1d28;
+    }
+    .section-inner { width: 100%; max-width: 1080px; }
+
+    /* ── Slide labels ── */
+    .slide-label {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #4a5068; margin-bottom: 16px;
+    }
+
+    /* ═══════════════════ SLIDE 1 — HERO ═══════════════════ */
+    #s1 { background: radial-gradient(ellipse at 60% 40%, #0d2a20 0%, #0f1117 60%); }
+    .hero-title {
+      font-size: clamp(2.8rem, 5vw, 4.2rem); font-weight: 800;
+      line-height: 1.1; letter-spacing: -1px; color: #fff;
+    }
+    .hero-title span { color: #6ee7b7; }
+    .hero-sub {
+      margin-top: 16px; font-size: 1.3rem; color: #8b92a5; font-weight: 400;
+    }
+    .hero-tag {
+      margin-top: 32px; display: inline-flex; align-items: center; gap: 10px;
+      background: #1a2e26; border: 1px solid #2a4a3a; border-radius: 100px;
+      padding: 8px 20px; font-size: 0.85rem; color: #6ee7b7;
+    }
+    .hero-pills { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      background: #1c1f2b; border: 1px solid #2a2d3e;
+      border-radius: 100px; padding: 6px 16px;
+      font-size: 0.82rem; color: #c5c9d8;
+    }
+    .pill.green { background: #1a2e26; border-color: #2a4a3a; color: #6ee7b7; }
+
+    /* ═══════════════════ SLIDE 2 — PROBLEM ═══════════════════ */
+    #s2 { background: #0f1117; }
+    .section-title {
+      font-size: 1.9rem; font-weight: 700; color: #fff; margin-bottom: 8px;
+    }
+    .section-sub { font-size: 1rem; color: #8b92a5; margin-bottom: 36px; }
+
+    .problem-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+    .problem-card {
+      background: #1a1520; border: 1px solid #3d2020;
+      border-radius: 12px; padding: 22px 20px;
+    }
+    .problem-card .p-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .problem-card .p-title { font-weight: 600; font-size: 0.95rem; color: #fca5a5; margin-bottom: 6px; }
+    .problem-card .p-body { font-size: 0.87rem; color: #9ca3af; line-height: 1.55; }
+
+    .solve-bar {
+      margin-top: 24px; background: #1a2e26; border: 1px solid #2a4a3a;
+      border-radius: 10px; padding: 16px 24px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .solve-bar .check { color: #34d399; font-weight: 700; font-size: 0.95rem; flex-shrink: 0; }
+    .solve-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .solve-pill {
+      background: #0d2a20; border: 1px solid #1e4035; border-radius: 100px;
+      padding: 4px 14px; font-size: 0.8rem; color: #6ee7b7;
+    }
+
+    /* ═══════════════════ SLIDE 3 — WHAT WE BUILT ═══════════════════ */
+    #s3 { background: #0f1117; }
+    .what-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .what-card {
+      border-radius: 12px; padding: 28px 26px;
+    }
+    .what-card.is { background: #111e19; border: 1px solid #1e4035; }
+    .what-card.not { background: #1a1520; border: 1px solid #3d2020; }
+    .what-card .wc-head {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 16px;
+    }
+    .what-card.is .wc-head { color: #34d399; }
+    .what-card.not .wc-head { color: #f87171; }
+    .what-item {
+      display: flex; gap: 10px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.5;
+    }
+    .what-item .wi-dot { flex-shrink: 0; margin-top: 3px; }
+    .what-card.is .wi-dot { color: #34d399; }
+    .what-card.not .wi-dot { color: #f87171; }
+    .what-quote {
+      margin-top: 28px; background: #1c1f2b; border-left: 3px solid #6ee7b7;
+      padding: 16px 20px; border-radius: 0 10px 10px 0;
+      font-size: 0.92rem; color: #c5c9d8; font-style: italic; line-height: 1.6;
+    }
+
+    /* ═══════════════════ SLIDE 4 — IMPACT ═══════════════════ */
+    #s4 { background: #0c0f14; }
+    .impact-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+    .impact-card {
+      background: #111520; border: 1px solid #1e2340;
+      border-radius: 12px; padding: 22px 20px;
+    }
+    .impact-card .ic-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .impact-card .ic-title { font-weight: 600; font-size: 0.93rem; color: #a5b4fc; margin-bottom: 8px; }
+    .impact-card .ic-body { font-size: 0.86rem; color: #8b92a5; line-height: 1.55; }
+    .impact-card .ic-body strong { color: #c7d2fe; }
+    .impact-bottom {
+      margin-top: 20px; background: #1a2e26; border: 1px solid #2a4a3a;
+      border-radius: 10px; padding: 14px 24px; text-align: center;
+      font-size: 0.9rem; color: #6ee7b7;
+    }
+
+    /* ═══════════════════ SLIDE 5 — ARCHITECTURE ═══════════════════ */
+    #s5 { background: #0f1117; }
+
+    .arch-flow {
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+      max-width: 900px; margin: 0 auto;
+    }
+
+    /* Flow row */
+    .af-row {
+      width: 100%; display: grid; gap: 10px; align-items: stretch;
+    }
+    .af-row.cols-1 { grid-template-columns: 1fr; }
+    .af-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .af-row.cols-5 { grid-template-columns: repeat(5, 1fr); }
+
+    .af-arrow-row {
+      display: flex; justify-content: center; align-items: center;
+      padding: 4px 0; gap: 6px;
+    }
+    .af-arrow { color: #2a3a4a; font-size: 1.2rem; }
+    .af-arrow-label { font-size: 0.7rem; color: #4a5068; }
+
+    /* Cards */
+    .af-card {
+      border-radius: 10px; padding: 14px 18px; border: 1px solid;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .af-card .afc-icon { font-size: 1.3rem; margin-bottom: 2px; }
+    .af-card .afc-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 2px;
+    }
+    .af-card .afc-title { font-weight: 600; font-size: 0.88rem; }
+    .af-card .afc-sub { font-size: 0.75rem; color: #6b7280; line-height: 1.4; margin-top: 2px; }
+    .af-card .afc-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .af-card .afc-pill {
+      font-size: 0.65rem; padding: 2px 8px; border-radius: 100px;
+    }
+
+    /* Color themes */
+    .afc-user    { background: #191c2a; border-color: #2a2d3e; }
+    .afc-user    .afc-label  { color: #6b7280; }
+    .afc-user    .afc-title  { color: #e8eaf0; }
+
+    .afc-agent   { background: #0f1825; border-color: #1e3050; }
+    .afc-agent   .afc-label  { color: #60a5fa; }
+    .afc-agent   .afc-title  { color: #93c5fd; }
+    .afc-agent   .afc-pill   { background: #1e3050; color: #93c5fd; }
+
+    .afc-steer   { background: #1a1630; border-color: #3a2d5a; }
+    .afc-steer   .afc-label  { color: #a78bfa; }
+    .afc-steer   .afc-title  { color: #c4b5fd; }
+
+    .afc-mem     { background: #0f1c18; border-color: #1e4035; }
+    .afc-mem     .afc-label  { color: #34d399; }
+    .afc-mem     .afc-title  { color: #6ee7b7; }
+    .afc-mem     .afc-pill   { background: #0d2a20; color: #6ee7b7; }
+
+    .afc-tool    { background: #1c1810; border-color: #3d3010; }
+    .afc-tool    .afc-label  { color: #fbbf24; }
+    .afc-tool    .afc-title  { color: #fcd34d; }
+    .afc-tool    .afc-pill   { background: #2a2010; color: #fcd34d; }
+
+    .afc-outcome { background: #1a1525; border-color: #3a1545; }
+    .afc-outcome .afc-label  { color: #f472b6; }
+    .afc-outcome .afc-title  { color: #f9a8d4; }
+    .afc-outcome .afc-pill   { background: #2a1535; color: #f9a8d4; }
+
+    /* DDB sync arrow horizontal */
+    .af-sync-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin: 6px 0; font-size: 0.72rem; color: #34d399;
+    }
+    .af-sync-line {
+      flex: 1; max-width: 120px; height: 1px;
+      background: linear-gradient(90deg, transparent, #34d399, transparent);
+    }
+
+    .arch-footer {
+      margin-top: 14px; text-align: center;
+      font-size: 0.8rem; color: #4a5068;
+    }
+    .arch-footer span { color: #6ee7b7; }
+
+    /* ═══════════════════ SLIDE 6 — SEARCH PYRAMID ═══════════════════ */
+    #s6 { background: #0c0f14; }
+
+    /* Visual pyramid shape */
+    .vis-pyramid { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 0 auto 32px; max-width: 720px; }
+
+    .pyr-tier {
+      display: flex; align-items: center; justify-content: space-between;
+      border-radius: 10px; padding: 0 20px; cursor: default;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative; overflow: hidden;
+    }
+    .pyr-tier:hover { transform: scaleX(1.01); box-shadow: 0 0 24px rgba(110,231,183,0.08); }
+
+    .pyr-tier-1 { width: 100%; height: 68px; background: linear-gradient(90deg, #0d2a20, #1a3d2a); border: 1px solid #2a5a3a; }
+    .pyr-tier-2 { width: 85%;  height: 62px; background: linear-gradient(90deg, #0d1a30, #1a2e4a); border: 1px solid #1e3a6a; margin-top: 6px; }
+    .pyr-tier-3 { width: 70%;  height: 56px; background: linear-gradient(90deg, #1a1535, #2a1e4a); border: 1px solid #3a2d6a; margin-top: 6px; }
+    .pyr-tier-4 { width: 55%;  height: 56px; background: linear-gradient(90deg, #251510, #3a1e10); border: 1px solid #5a2a10; margin-top: 6px; }
+
+    .pt-left { display: flex; align-items: center; gap: 14px; }
+    .pt-badge {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.9rem; flex-shrink: 0;
+    }
+    .pyr-tier-1 .pt-badge { background: #34d399; color: #0a1a10; }
+    .pyr-tier-2 .pt-badge { background: #60a5fa; color: #0a1020; }
+    .pyr-tier-3 .pt-badge { background: #a78bfa; color: #0a0820; }
+    .pyr-tier-4 .pt-badge { background: #fb923c; color: #1a0a00; }
+
+    .pt-title { font-weight: 700; font-size: 0.95rem; }
+    .pyr-tier-1 .pt-title { color: #6ee7b7; }
+    .pyr-tier-2 .pt-title { color: #93c5fd; }
+    .pyr-tier-3 .pt-title { color: #c4b5fd; }
+    .pyr-tier-4 .pt-title { color: #fdba74; }
+    .pt-sub { font-size: 0.78rem; color: #6b7280; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+    /* hide subtitle on narrow tiers to avoid overflow */
+    .pyr-tier-3 .pt-sub,
+    .pyr-tier-4 .pt-sub { display: none; }
+    /* shrink title on narrow tiers */
+    .pyr-tier-3 .pt-title,
+    .pyr-tier-4 .pt-title { font-size: 0.85rem; }
+    /* hide second tag on narrow tiers */
+    .pyr-tier-3 .pt-right .pt-tag:last-child,
+    .pyr-tier-4 .pt-right .pt-tag:last-child { display: none; }
+
+    .pt-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pt-tag {
+      font-size: 0.7rem; padding: 3px 10px; border-radius: 100px; font-weight: 600;
+    }
+    .pyr-tier-1 .pt-tag { background: #0d2a20; color: #34d399; border: 1px solid #1e4035; }
+    .pyr-tier-2 .pt-tag { background: #0d1a30; color: #60a5fa; border: 1px solid #1e3a5a; }
+    .pyr-tier-3 .pt-tag { background: #1a1535; color: #a78bfa; border: 1px solid #3a2d5a; }
+    .pyr-tier-4 .pt-tag { background: #251510; color: #fb923c; border: 1px solid #5a2a10; }
+
+    .pyr-connector {
+      width: 2px; height: 10px;
+      background: linear-gradient(180deg, #2a4a3a, #1e2d3a);
+      margin: 0 auto;
+    }
+
+    .pyr-stop-label {
+      text-align: center; font-size: 0.78rem; color: #4a5068;
+      margin-top: 10px; font-style: italic;
+    }
+    .pyr-stop-label span { color: #6ee7b7; }
+
+    /* stat row below pyramid */
+    .pyr-stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 720px; margin: 0 auto;
+    }
+    .pyr-stat-box {
+      background: #1c1f2b; border: 1px solid #2a2d3e; border-radius: 10px;
+      padding: 16px; text-align: center;
+    }
+    .pyr-stat-box.green { background: #111e19; border-color: #1e4035; }
+    .pyr-stat-box .psb-num { font-size: 1.6rem; font-weight: 800; color: #6ee7b7; line-height: 1; }
+    .pyr-stat-box .psb-label { font-size: 0.75rem; color: #6b7280; margin-top: 5px; line-height: 1.4; }
+
+    /* ═══════════════════ SLIDE 7 — FAQ ═══════════════════ */
+    #s7 { background: #0f1117; }
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .faq-card {
+      background: #1c1f2b; border: 1px solid #2a2d3e;
+      border-radius: 12px; padding: 20px 22px;
+    }
+    .faq-card .fq-q {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 600; font-size: 0.92rem; color: #e8eaf0; margin-bottom: 8px;
+    }
+    .faq-card .fq-q .fq-icon { font-size: 1.2rem; flex-shrink: 0; }
+    .faq-card .fq-a { font-size: 0.86rem; color: #8b92a5; line-height: 1.55; }
+    .faq-card .fq-a strong { color: #c5c9d8; }
+
+    /* ═══════════════════ SLIDE 8 — SETUP ═══════════════════ */
+    #s8 { background: #0c0f14; }
+    .setup-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .setup-steps { display: flex; flex-direction: column; gap: 14px; }
+    .setup-step {
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: #1a2e26; border: 1px solid #2a4a3a;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; color: #34d399;
+    }
+    .step-body .sb-title { font-weight: 600; font-size: 0.93rem; color: #e8eaf0; margin-bottom: 4px; }
+    .step-body .sb-sub { font-size: 0.85rem; color: #6b7280; line-height: 1.5; }
+
+    .setup-cmd-wrap {
+      background: #111520; border: 1px solid #1e2340;
+      border-radius: 12px; padding: 24px;
+    }
+    .setup-cmd-wrap .sc-label {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #4a5068; margin-bottom: 12px;
+    }
+    .cmd-block {
+      background: #0a0c14; border: 1px solid #1e2340;
+      border-radius: 8px; padding: 16px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.8rem; color: #6ee7b7; line-height: 1.7;
+      word-break: break-all;
+    }
+    .cmd-block .cmd-comment { color: #4a5068; }
+    .setup-note {
+      margin-top: 14px; font-size: 0.83rem; color: #6b7280; line-height: 1.5;
+    }
+    .setup-note strong { color: #c5c9d8; }
+
+    /* ═══════════════════ SLIDE 9 — NEXT ═══════════════════ */
+    #s9 {
+      background: radial-gradient(ellipse at 40% 60%, #0d2a20 0%, #0f1117 60%);
+    }
+    .next-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .next-card {
+      background: #1c1f2b; border: 1px solid #2a2d3e;
+      border-radius: 12px; padding: 22px 20px; text-align: center;
+    }
+    .next-card .nc-icon { font-size: 2rem; margin-bottom: 10px; }
+    .next-card .nc-title { font-weight: 600; font-size: 0.95rem; color: #e8eaf0; margin-bottom: 6px; }
+    .next-card .nc-body { font-size: 0.85rem; color: #6b7280; line-height: 1.5; }
+    .next-quote {
+      background: #1c1f2b; border: 1px solid #2a2d3e;
+      border-radius: 12px; padding: 20px 28px;
+      text-align: center; font-style: italic;
+      font-size: 0.95rem; color: #8b92a5; line-height: 1.6;
+    }
+    .next-quote span { color: #6ee7b7; }
+
+    /* ── Comparison link ── */
+    .comp-link-wrap { text-align: center; margin-top: 32px; }
+    .comp-link {
+      display: inline-block;
+      background: #1a2e26; border: 1px solid #2a4a3a;
+      border-radius: 8px; padding: 10px 24px;
+      font-size: 0.88rem; color: #6ee7b7; text-decoration: none;
+      transition: all 0.15s;
+    }
+    .comp-link:hover { background: #1e3830; }
+
+    /* ── Scroll progress ── */
+    .progress-bar {
+      position: fixed; top: 52px; left: 0; right: 0; height: 3px;
+      background: #1e2130; z-index: 99;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #34d399, #6ee7b7);
+      width: 0%; transition: width 0.1s;
+    }
+
+    code {
+      font-family: "SF Mono", "Fira Code", monospace;
+      background: #1c1f2b; border-radius: 4px;
+      padding: 1px 6px; font-size: 0.88em; color: #6ee7b7;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Progress bar -->
+  <div class="progress-bar"><div class="progress-fill" id="pbar"></div></div>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <span class="nav-logo">⚡ AI Memory Vault</span>
+    <div class="nav-links">
+      <a href="#s1">Intro</a>
+      <a href="#s2">Problem</a>
+      <a href="#s3">What We Built</a>
+      <a href="#s4">Impact</a>
+      <a href="#s5">Architecture</a>
+      <a href="#s6">How Search Works</a>
+      <a href="#s7">FAQ</a>
+      <a href="#s8">Setup</a>
+      <a href="#s9">Next Steps</a>
+      <a href="#s10">Comparison</a>
+    </div>
+    <a class="nav-back" href="/">← Back to app</a>
+  </nav>
+
+  <!-- ═══ SLIDE 1 — HERO ═══ -->
+  <section class="section" id="s1">
+    <div class="section-inner">
+      <div class="slide-label">AI Memory Vault · Open Source</div>
+      <h1 class="hero-title">AI Memory Vault<br><span>Persistent Knowledge for Faster Delivery</span></h1>
+      <p class="hero-sub">What one developer knows, every developer benefits from. Instantly.</p>
+      <div class="hero-tag">🚀 Running today · No vendor fees for memory · bash setup.sh</div>
+      <div class="hero-pills">
+        <span class="pill green">✓ <span id="hero-rows">—</span> knowledge rows</span>
+        <span class="pill green">✓ multiple services</span>
+        <span class="pill green">✓ <span id="hero-devs">—</span> developers</span>
+        <span class="pill">SQLite · DynamoDB · ChromaDB</span>
+        <span class="pill">Kiro CLI · MCP</span>
+        <span class="pill">DynamoDB · your region</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 2 — PROBLEM ═══ -->
+  <section class="section" id="s2">
+    <div class="section-inner">
+      <div class="slide-label">The Problem</div>
+      <h2 class="section-title">The Problem Every Software Developer Lives</h2>
+      <p class="section-sub">Knowledge evaporates. Decisions repeat. Context resets. Every session.</p>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <div class="p-icon">💨</div>
+          <div class="p-title">Knowledge Evaporates</div>
+          <div class="p-body">Business rule confirmed in Slack? Gone next sprint. No trace, no recall.</div>
+        </div>
+        <div class="problem-card">
+          <div class="p-icon">🔁</div>
+          <div class="p-title">Same Questions, Every Sprint</div>
+          <div class="p-body">Why was this decided? What broke last time? Answered over and over by the same people.</div>
+        </div>
+        <div class="problem-card">
+          <div class="p-icon">🤖</div>
+          <div class="p-title">AI Forgets Everything</div>
+          <div class="p-body">Kiro re-explains the codebase every session. ARNs, field names, context — all re-derived.</div>
+        </div>
+        <div class="problem-card">
+          <div class="p-icon">🗂️</div>
+          <div class="p-title">No Single Source of Truth</div>
+          <div class="p-body">Jira, Confluence, Slack, individual heads — knowledge scattered everywhere.</div>
+        </div>
+        <div class="problem-card">
+          <div class="p-icon">🪙</div>
+          <div class="p-title">Token Waste</div>
+          <div class="p-body">5,000+ tokens re-explaining context per session. Multiplied across the whole team.</div>
+        </div>
+        <div class="problem-card">
+          <div class="p-icon">🚌</div>
+          <div class="p-title">Bus Factor</div>
+          <div class="p-body">Senior dev leaves → months of investigation history walks out the door with them.</div>
+        </div>
+      </div>
+      <div class="solve-bar">
+        <span class="check">✓ This setup eliminates all of the above</span>
+        <div class="solve-pills">
+          <span class="solve-pill">No vendor fees for memory</span>
+          <span class="solve-pill">Persistent knowledge</span>
+          <span class="solve-pill">Grounded responses</span>
+          <span class="solve-pill">Compaction-proof</span>
+          <span class="solve-pill">Zero context-transfer cost</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 3 — WHAT WE BUILT ═══ -->
+  <section class="section" id="s3">
+    <div class="section-inner">
+      <div class="slide-label">What We Built</div>
+      <h2 class="section-title">What We Built — And Why It Works</h2>
+      <p class="section-sub">Known tools assembled into a team workflow. Validated on real production tickets.</p>
+      <div class="what-grid">
+        <div class="what-card is">
+          <div class="wc-head">✅ What it IS</div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>SQLite + DynamoDB + ChromaDB + S3 assembled into a <strong>shared team workflow</strong></span></div>
+          <div class="what-item"><span class="wi-dot">▸</span><span><strong><span data-stat="rows">132+</span> knowledge rows</strong> · 20+ sessions · multiple services · 1 command to onboard</span></div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>Shared across the whole team — what one dev saves, <strong>everyone benefits from</strong></span></div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>Running today, measurable, <strong>no vendor fees for the memory layer</strong> — not a toy</span></div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>One command to install: <code>bash setup.sh</code></span></div>
+        </div>
+        <div class="what-card not">
+          <div class="wc-head">❌ What it is NOT</div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>A new invention — <strong>known tools assembled</strong> into a workflow</span></div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>A replacement for Confluence or Jira</span></div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>Hard to set up — <strong>one command: <code>bash setup.sh</code></strong></span></div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>A toy or prototype — it runs on <strong>real production tickets today</strong></span></div>
+          <div class="what-item"><span class="wi-dot">▸</span><span>A vendor product — <strong>no OpenAI, no Pinecone, no subscriptions</strong> — runs in your AWS account</span></div>
+        </div>
+      </div>
+      <div class="what-quote">
+        "I took known tools, wired them for my workflow, measured the impact on real work. Here's how — in case it's useful for you too."
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 4 — IMPACT ═══ -->
+  <section class="section" id="s4">
+    <div class="section-inner">
+      <div class="slide-label">Faster Delivery</div>
+      <h2 class="section-title">What This Actually Changes</h2>
+      <p class="section-sub">Real observations across multiple engineering streams over weeks of use</p>
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div class="ic-icon">⚡</div>
+          <div class="ic-title">Session Start</div>
+          <div class="ic-body">Context loads in <strong>~200 tokens automatically</strong>. Zero re-explanation. Start coding immediately. Every session continues where the last ended.</div>
+        </div>
+        <div class="impact-card">
+          <div class="ic-icon">🎯</div>
+          <div class="ic-title">First-Try Accuracy</div>
+          <div class="ic-body">ARNs, table names, field formats loaded from <strong>confirmed facts — not guessed</strong>. No failed AWS calls. No wasted investigation rounds.</div>
+        </div>
+        <div class="impact-card">
+          <div class="ic-icon">🔄</div>
+          <div class="ic-title">Cross-Session Continuity</div>
+          <div class="ic-body">Pick up where you left off after context compaction. <strong>session.log tail-10 = full re-orient in 30s</strong>. No repeated context-setting.</div>
+        </div>
+        <div class="impact-card">
+          <div class="ic-icon">🐛</div>
+          <div class="ic-title">Bug Pattern Memory</div>
+          <div class="ic-body">Confirmed root causes stored and recalled. <strong>Same bug won't be rediscovered</strong> by a teammate next sprint.</div>
+        </div>
+        <div class="impact-card">
+          <div class="ic-icon">👥</div>
+          <div class="ic-title">Team Knowledge Flows</div>
+          <div class="ic-body">One engineer's confirmed finding is <strong>available to every teammate</strong> at their next session start. <span data-stat="rows">132+</span> facts shared across multiple services.</div>
+        </div>
+        <div class="impact-card">
+          <div class="ic-icon">🚀</div>
+          <div class="ic-title">Onboarding Accelerated</div>
+          <div class="ic-body">New team member's AI knows your codebase, patterns, playbooks and failure modes <strong>from day one</strong> — not from a doc nobody reads.</div>
+        </div>
+      </div>
+      <div class="impact-bottom">
+        ✓ Faster delivery — every session, every engineer, every team that adopts it
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 5 — ARCHITECTURE ═══ -->
+  <section class="section" id="s5">
+    <div class="section-inner">
+      <div class="slide-label">Architecture</div>
+      <h2 class="section-title">Shared Team Architecture</h2>
+      <p class="section-sub">Every developer's sessions · One shared store · Zero re-explanation</p>
+
+      <div class="arch-flow">
+
+        <!-- Row 1: Agent -->
+        <div class="af-row cols-1">
+          <div class="af-card afc-agent">
+            <div class="afc-icon">🤖</div>
+            <div class="afc-label">Agent</div>
+            <div class="afc-title">Kiro CLI — AI Agent · Natural language in, structured actions out</div>
+            <div class="afc-pills">
+              <span class="afc-pill">Parallel tool calls</span>
+              <span class="afc-pill">Subagent delegation</span>
+              <span class="afc-pill">Context compaction</span>
+              <span class="afc-pill">Plan-then-confirm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="af-arrow-row"><span class="af-arrow">▼</span><span class="af-arrow-label">reads context + calls tools</span></div>
+
+        <!-- Row 3: Steering | Memory | Tools -->
+        <div class="af-row cols-3">
+          <div class="af-card afc-steer">
+            <div class="afc-icon">📋</div>
+            <div class="afc-label">Steering Layer</div>
+            <div class="afc-title">memory.md + prompt-templates.md</div>
+            <div class="afc-sub">Injected as system context · Zero token cost · Triggers workflows automatically</div>
+          </div>
+          <div class="af-card afc-mem">
+            <div class="afc-icon">🧠</div>
+            <div class="afc-label">Two-Tier Memory</div>
+            <div class="afc-title">SQLite (local) + DynamoDB (shared)</div>
+            <div class="afc-sub">Local cache syncs from shared DDB · ChromaDB RAG · S3 artifacts</div>
+            <div class="afc-pills">
+              <span class="afc-pill">FTS index</span>
+              <span class="afc-pill">RAG vectors</span>
+              <span class="afc-pill">stale_after TTL</span>
+            </div>
+          </div>
+          <div class="af-card afc-tool">
+            <div class="afc-icon">🔧</div>
+            <div class="afc-label">MCP Tools</div>
+            <div class="afc-title">Real system integrations</div>
+            <div class="afc-pills">
+              <span class="afc-pill">Jira</span>
+              <span class="afc-pill">GitLab</span>
+              <span class="afc-pill">AWS</span>
+              <span class="afc-pill">CSS DB</span>
+              <span class="afc-pill">CloudWatch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DDB sync indicator -->
+        <div class="af-sync-row">
+          <div class="af-sync-line"></div>
+          <span>⟳ ddb_sync push/pull · team knowledge flows both ways</span>
+          <div class="af-sync-line"></div>
+        </div>
+
+        <div class="af-arrow-row"><span class="af-arrow">▼</span><span class="af-arrow-label">outcomes</span></div>
+
+        <!-- Row 4: Outcomes -->
+        <div class="af-row cols-3">
+          <div class="af-card afc-outcome">
+            <div class="afc-icon">⚡</div>
+            <div class="afc-label">Speed</div>
+            <div class="afc-title">Zero re-explanation</div>
+            <div class="afc-sub">~200 tokens at session start vs 5,000+ re-explained from scratch</div>
+          </div>
+          <div class="af-card afc-outcome">
+            <div class="afc-icon">👥</div>
+            <div class="afc-label">Team</div>
+            <div class="afc-title"><span data-stat="rows">132+</span> rows · multiple services shared</div>
+            <div class="afc-sub">One dev's finding available to every teammate at their next session</div>
+          </div>
+          <div class="af-card afc-outcome">
+            <div class="afc-icon">🎯</div>
+            <div class="afc-label">Accuracy</div>
+            <div class="afc-title">Real tool actions</div>
+            <div class="afc-sub">DynamoDB · Jira · Git · RDS — grounded in your actual system</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="arch-footer">
+        DynamoDB + S3 &nbsp;·&nbsp; <span>No vendor fees for memory</span> &nbsp;·&nbsp; Any dev with AWS creds &nbsp;·&nbsp; <span>bash setup.sh</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 6 — SEARCH PYRAMID ═══ -->
+  <section class="section" id="s6">
+    <div class="section-inner">
+      <div class="slide-label">How Search Works</div>
+      <h2 class="section-title">Lookup Pyramid — Fastest First</h2>
+      <p class="section-sub">Stop at the first step that returns useful results. Never waste tokens on a full scan.</p>
+
+      <div class="vis-pyramid">
+        <!-- Tier 1 — widest / fastest -->
+        <div class="pyr-tier pyr-tier-1">
+          <div class="pt-left">
+            <div class="pt-badge">1</div>
+            <div>
+              <div class="pt-title">SQL Summaries</div>
+              <div class="pt-sub">Always runs at session start · auto-loaded · zero user action</div>
+            </div>
+          </div>
+          <div class="pt-right">
+            <span class="pt-tag">~200 tokens</span>
+            <span class="pt-tag">&lt;50ms</span>
+          </div>
+        </div>
+
+        <div class="pyr-connector"></div>
+
+        <!-- Tier 2 -->
+        <div class="pyr-tier pyr-tier-2">
+          <div class="pt-left">
+            <div class="pt-badge">2</div>
+            <div>
+              <div class="pt-title">Scoped SQL</div>
+              <div class="pt-sub">Scope clear from ticket/task → load detail rows for that scope only</div>
+            </div>
+          </div>
+          <div class="pt-right">
+            <span class="pt-tag">on demand</span>
+            <span class="pt-tag">&lt;100ms</span>
+          </div>
+        </div>
+
+        <div class="pyr-connector"></div>
+
+        <!-- Tier 3 -->
+        <div class="pyr-tier pyr-tier-3">
+          <div class="pt-left">
+            <div class="pt-badge">3</div>
+            <div>
+              <div class="pt-title">Full-Text Search (FTS)</div>
+              <div class="pt-sub">Keyword known, scope unclear · SQLite FTS index · faster than RAG</div>
+            </div>
+          </div>
+          <div class="pt-right">
+            <span class="pt-tag">on demand</span>
+            <span class="pt-tag">&lt;100ms</span>
+          </div>
+        </div>
+
+        <div class="pyr-connector"></div>
+
+        <!-- Tier 4 — narrowest / slowest -->
+        <div class="pyr-tier pyr-tier-4">
+          <div class="pt-left">
+            <div class="pt-badge">4</div>
+            <div>
+              <div class="pt-title">RAG — Semantic Search</div>
+              <div class="pt-sub">Fuzzy/conceptual · ChromaDB local · no network · fallback only</div>
+            </div>
+          </div>
+          <div class="pt-right">
+            <span class="pt-tag">on demand</span>
+            <span class="pt-tag">1–2s · local</span>
+          </div>
+        </div>
+
+        <div class="pyr-stop-label">⚡ Stop at the first step that returns results — <span>never go deeper than needed</span></div>
+      </div>
+
+      <!-- Stat row -->
+      <div class="pyr-stats-row">
+        <div class="pyr-stat-box green">
+          <div class="psb-num">$0</div>
+          <div class="psb-label">No OpenAI · No Pinecone · No subscriptions · all-MiniLM-L6-v2 runs local</div>
+        </div>
+        <div class="pyr-stat-box">
+          <div class="psb-num">&lt;100ms</div>
+          <div class="psb-label">SQL + FTS · saves 20+ min of re-explanation per session</div>
+        </div>
+        <div class="pyr-stat-box">
+          <div class="psb-num">1–2s</div>
+          <div class="psb-label">RAG semantic · local ChromaDB · no network call</div>
+        </div>
+        <div class="pyr-stat-box green">
+          <div class="psb-num"><span data-stat="rows">132+</span></div>
+          <div class="psb-label">rows indexed · multiple services · instant for any developer</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 7 — FAQ ═══ -->
+  <section class="section" id="s7">
+    <div class="section-inner">
+      <div class="slide-label">Hard Questions</div>
+      <h2 class="section-title">Every Hard Question — Answered Honestly</h2>
+      <p class="section-sub">&nbsp;</p>
+      <div class="faq-grid">
+        <div class="faq-card">
+          <div class="fq-q"><span class="fq-icon">🔒</span> Secure?</div>
+          <div class="fq-a">Your AWS account only. <strong>No third-party endpoints.</strong> No PII — user/entity IDs explicitly prohibited by rule.</div>
+        </div>
+        <div class="faq-card">
+          <div class="fq-q"><span class="fq-icon">❓</span> Wrong info saved?</div>
+          <div class="fq-a"><strong>stale_after + stale_reason</strong> on every row. Facts marked dead when outdated. 7-day TTL on transient data.</div>
+        </div>
+        <div class="faq-card">
+          <div class="fq-q"><span class="fq-icon">⚠️</span> Intentional mislead?</div>
+          <div class="fq-a">AI verifies against real sources every time. Wrong memory = <strong>wrong starting point, not a wrong action.</strong></div>
+        </div>
+        <div class="faq-card">
+          <div class="fq-q"><span class="fq-icon">📉</span> Degrades over time?</div>
+          <div class="fq-a">Gracefully <strong>reverts to stateless AI</strong> — not broken. Stale TTLs clean the signal automatically.</div>
+        </div>
+        <div class="faq-card">
+          <div class="fq-q"><span class="fq-icon">🚀</span> Slows the AI?</div>
+          <div class="fq-a">SQL &lt;100ms. RAG 1-2s. <strong>Saves 20+ min of context per session.</strong> Net: significantly faster.</div>
+        </div>
+        <div class="faq-card">
+          <div class="fq-q"><span class="fq-icon">⚖️</span> Violates AI policy?</div>
+          <div class="fq-a">"Grounding" + "RAG" — <strong>enterprise platforms charge for this pattern.</strong> We built it ourselves at $0.</div>
+        </div>
+        <div class="faq-card">
+          <div class="fq-q"><span class="fq-icon">🏃</span> Why not just Confluence?</div>
+          <div class="fq-a">Confluence is passive — you look it up. <strong>This is active — it loads before you ask.</strong></div>
+        </div>
+        <div class="faq-card">
+          <div class="fq-q"><span class="fq-icon">🔧</span> How do I start?</div>
+          <div class="fq-a">Configure your S3 bucket and AWS credentials, then:<br><code>bash setup.sh</code><br><strong>~15 min.</strong> Pulls scripts, steering files, and shared facts from DynamoDB. Restart Kiro when done.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 8 — SETUP ═══ -->
+  <section class="section" id="s8">
+    <div class="section-inner">
+      <div class="slide-label">Setup</div>
+      <h2 class="section-title">AI Memory Vault — Setup</h2>
+      <p class="section-sub">~15 minutes · One command · <span data-stat="rows">132+</span> shared knowledge rows from day one</p>
+      <div class="setup-wrap">
+        <div class="setup-steps">
+          <div class="setup-step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="sb-title">Start a DEV session</div>
+              <div class="sb-sub">Prerequisite: <strong>AWS credentials configured</strong>. Needed to pull setup artifacts from S3 and sync to DynamoDB.</div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="sb-title">Run the one-liner</div>
+              <div class="sb-sub">Downloads setup.sh from S3 and runs it. The script walks you through everything.</div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="sb-title">Restart Kiro</div>
+              <div class="sb-sub">Steering files are picked up on next Kiro start. Memory loads automatically from session one.</div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <div class="sb-title">Questions?</div>
+              <div class="sb-sub">Open a GitHub issue or start a discussion — happy to help anyone get set up.</div>
+            </div>
+          </div>
+        </div>
+        <div class="setup-cmd-wrap">
+          <div class="sc-label">📋 Copy &amp; run</div>
+          <div class="cmd-block">
+            <span class="cmd-comment"># Step 1: configure AWS credentials first</span><br><br>
+            git clone https://github.com/Muni136/ai-journey.git \<br>
+            &nbsp;&nbsp;~/Downloads/ai-memory-vault-public &amp;&amp; \<br>
+            cd ~/Downloads/ai-memory-vault-public &amp;&amp; \<br>
+            bash setup.sh
+          </div>
+          <div class="setup-note">
+            The script installs: SQLite vault · ChromaDB · ddb_sync · rag_sync · steering files · pulls <span data-stat="rows">132+</span> shared rows from DynamoDB.<br><br>
+            <strong>Restart Kiro when done.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 9 — NEXT STEPS ═══ -->
+  <section class="section" id="s9">
+    <div class="section-inner">
+      <div class="slide-label">What Happens Next</div>
+      <h2 class="section-title">Questions?</h2>
+      <p class="section-sub">Setup: <code>bash setup.sh</code> · 15 minutes · <span data-stat="rows">132+</span> shared knowledge rows from day one</p>
+      <div class="next-grid">
+        <div class="next-card">
+          <div class="nc-icon">👥</div>
+          <div class="nc-title">Already shared</div>
+          <div class="nc-body">Already running with <span data-stat="devs">2+</span> developers across streams. If this resonates, bring it to your team — setup takes 15 min.</div>
+        </div>
+        <div class="next-card">
+          <div class="nc-icon">📊</div>
+          <div class="nc-title">3-month signal</div>
+          <div class="nc-body">Positive signal in 3 months → formalize: write approvals, department table, Kiro native memory integration.</div>
+        </div>
+        <div class="next-card">
+          <div class="nc-icon">🔭</div>
+          <div class="nc-title">Already running</div>
+          <div class="nc-body">Two months of real work. The data is in the session logs. Judge it on that — not the pitch.</div>
+        </div>
+      </div>
+      <div class="next-quote">
+        "Two months of real work. The data is in the session logs. Judge it on that."
+        <br><br>
+        <span>— AI Memory Vault · MIT License · github.com/Muni136/ai-journey</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 10 — COMPARISON ═══ -->
+  <section class="section" id="s10">
+    <div class="section-inner">
+      <div class="slide-label">Why It Matters</div>
+      <h2 class="section-title">Without vs With Shared Memory</h2>
+      <p class="section-sub">Agentic shared memory across the team vs. starting from zero every session</p>
+
+      <div style="display:grid; grid-template-columns: 220px 1fr 1fr; gap:10px; margin-bottom:8px;">
+        <div style="padding:10px 0; text-align:center; font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#4a5068;"></div>
+        <div style="background:#2a1f1f; border-radius:8px; padding:10px 0; text-align:center; font-size:0.8rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#f87171;">❌ &nbsp;Without Shared Memory</div>
+        <div style="background:#1a2e26; border-radius:8px; padding:10px 0; text-align:center; font-size:0.8rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#6ee7b7;">✅ &nbsp;With Shared Memory</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+
+        <div style="display:grid; grid-template-columns:220px 1fr 1fr; gap:10px;">
+          <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.87rem; color:#c5c9d8;"><span>🚀</span> Session Start</div>
+          <div style="background:#1e1515; border:1px solid #3d2020; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#fca5a5; line-height:1.5;"><strong style="color:#f87171;">Zero context</strong> — model only knows what's typed in the chat</div>
+          <div style="background:#111e19; border:1px solid #1e4035; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#a7f3d0; line-height:1.5;">Team knowledge <strong style="color:#34d399;">auto-loaded</strong> before the first question is answered</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:220px 1fr 1fr; gap:10px;">
+          <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.87rem; color:#c5c9d8;"><span>👤</span> New Developer</div>
+          <div style="background:#1e1515; border:1px solid #3d2020; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#fca5a5; line-height:1.5;"><strong style="color:#f87171;">Weeks of ramp-up</strong> — reads code, asks teammates, rediscovers known patterns</div>
+          <div style="background:#111e19; border:1px solid #1e4035; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#a7f3d0; line-height:1.5;">Gets <strong style="color:#34d399;">senior-dev context on day 1</strong> — past investigations, decisions, known bugs all queryable</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:220px 1fr 1fr; gap:10px;">
+          <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.87rem; color:#c5c9d8;"><span>🔁</span> Repeated Bugs</div>
+          <div style="background:#1e1515; border:1px solid #3d2020; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#fca5a5; line-height:1.5;">Same bug <strong style="color:#f87171;">investigated multiple times</strong> independently by different people</div>
+          <div style="background:#111e19; border:1px solid #1e4035; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#a7f3d0; line-height:1.5;">Memory hit surfaces <strong style="color:#34d399;">prior root cause instantly</strong> — second dev skips re-investigation entirely</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:220px 1fr 1fr; gap:10px;">
+          <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.87rem; color:#c5c9d8;"><span>🔍</span> Investigation Quality</div>
+          <div style="background:#1e1515; border:1px solid #3d2020; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#fca5a5; line-height:1.5;">Generic answers based on <strong style="color:#f87171;">model training data</strong> — not your actual system</div>
+          <div style="background:#111e19; border:1px solid #1e4035; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#a7f3d0; line-height:1.5;">Answers grounded in <strong style="color:#34d399;">your system's confirmed behavior</strong> — prefixed "From team memory:"</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:220px 1fr 1fr; gap:10px;">
+          <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.87rem; color:#c5c9d8;"><span>👥</span> Team Visibility</div>
+          <div style="background:#1e1515; border:1px solid #3d2020; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#fca5a5; line-height:1.5;"><strong style="color:#f87171;">No visibility</strong> into what teammates investigated — Slack threads, scattered notes</div>
+          <div style="background:#111e19; border:1px solid #1e4035; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#a7f3d0; line-height:1.5;"><strong style="color:#34d399;">Real-time shared view</strong> — Team tab shows all developers' findings as they push</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:220px 1fr 1fr; gap:10px;">
+          <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.87rem; color:#c5c9d8;"><span>🏷️</span> Knowledge Tagging</div>
+          <div style="background:#1e1515; border:1px solid #3d2020; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#fca5a5; line-height:1.5;"><strong style="color:#f87171;">Manual, inconsistent</strong> — each person labels differently or not at all</div>
+          <div style="background:#111e19; border:1px solid #1e4035; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#a7f3d0; line-height:1.5;"><strong style="color:#34d399;">Auto-inferred scope</strong> via RAG + keyword analysis — just run <code>mem update</code></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:220px 1fr 1fr; gap:10px;">
+          <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.87rem; color:#c5c9d8;"><span>🚌</span> Bus Factor</div>
+          <div style="background:#1e1515; border:1px solid #3d2020; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#fca5a5; line-height:1.5;">Senior dev leaves → <strong style="color:#f87171;">knowledge walks out the door</strong></div>
+          <div style="background:#111e19; border:1px solid #1e4035; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#a7f3d0; line-height:1.5;">Knowledge <strong style="color:#34d399;">stays in the vault</strong> regardless of team changes</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:220px 1fr 1fr; gap:10px;">
+          <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:0.87rem; color:#c5c9d8;"><span>⚙️</span> Developer Effort</div>
+          <div style="background:#1e1515; border:1px solid #3d2020; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#fca5a5; line-height:1.5;">Constant context-setting — <strong style="color:#f87171;">repeat yourself every session</strong></div>
+          <div style="background:#111e19; border:1px solid #1e4035; border-radius:10px; padding:14px 18px; font-size:0.88rem; color:#a7f3d0; line-height:1.5;"><strong style="color:#34d399;">0 habits to form</strong> — agent prompts you after every task. You just say yes.</div>
+        </div>
+
+      </div>
+
+      <!-- Stat callout -->
+      <div style="margin-top:28px; background:linear-gradient(135deg,#1a2e26 0%,#1c2238 100%); border:1px solid #2a4a3a; border-radius:14px; padding:24px 36px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; text-align:center;">
+        <div><div style="font-size:2.2rem; font-weight:800; color:#6ee7b7; line-height:1;">0</div><div style="margin-top:6px; font-size:0.85rem; color:#6b7280;">Re-investigations<br>for known root causes</div></div>
+        <div><div style="font-size:2.2rem; font-weight:800; color:#6ee7b7; line-height:1;">Day 1</div><div style="margin-top:6px; font-size:0.85rem; color:#6b7280;">New devs get senior-level<br>system context immediately</div></div>
+        <div><div style="font-size:2.2rem; font-weight:800; color:#6ee7b7; line-height:1;">0 habit changes</div><div style="margin-top:6px; font-size:0.85rem; color:#6b7280;">Agent prompts you after every task.<br>You just say yes.</div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('pbar').style.width = pct + '%';
+    });
+
+    // Active nav highlight
+    const sections = document.querySelectorAll('.section');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(a => a.classList.remove('active'));
+          const active = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { threshold: 0.4 });
+    sections.forEach(s => observer.observe(s));
+
+    // Live stats from DDB
+    fetch('/stats/shared')
+      .then(r => r.json())
+      .then(d => {
+        const rowEl = document.getElementById('hero-rows');
+        const devEl = document.getElementById('hero-devs');
+        const rows = d.total && !d.error ? d.total : 132;
+        const devs = d.by_developer && d.by_developer.length && !d.error ? d.by_developer.length : 2;
+        if (rowEl) rowEl.textContent = rows + '+';
+        if (devEl) devEl.textContent = devs + '+';
+
+        // Update ALL hardcoded 132+ and developer counts across the page
+        if (!d.error && d.total) {
+          document.querySelectorAll('[data-stat="rows"]').forEach(el => el.textContent = d.total + '+');
+          document.querySelectorAll('[data-stat="devs"]').forEach(el => el.textContent = devs + '+');
+        }
+      })
+      .catch(() => {
+        const rowEl = document.getElementById('hero-rows');
+        const devEl = document.getElementById('hero-devs');
+        if (rowEl) rowEl.textContent = '132+';
+        if (devEl) devEl.textContent = '2+';
+      });
+  </script>
+</body>
+</html>
