@@ -470,8 +470,8 @@
     footer span { color: var(--blue); font-weight: 600; }
 
     /* ── Scope colors — customize for your team's scopes ─── */
-    .sc-infra              { background: #606060; }
-    .sc-pipeline           { background: #2a7a4b; }
+    .sc-backend            { background: #606060; }
+    .sc-platform           { background: #2a7a4b; }
     .sc-shared             { background: #7a4b9e; }
     .sc-default            { background: #304CB2; }
   </style>
@@ -522,8 +522,8 @@
     <div class="search-row">
       <select id="scope-select">
         <option value="">All Scopes</option>
-        <option value="infra">infra</option>
-        <option value="pipeline">pipeline</option>
+        <option value="backend">backend</option>
+        <option value="platform">platform</option>
         <option value="shared">shared</option>
       </select>
       <input id="query-input" type="text"
@@ -584,8 +584,8 @@
   };
 
   const scopeColors = {
-    'infra':    'sc-infra',
-    'pipeline': 'sc-pipeline',
+    'backend':  'sc-backend',
+    'platform': 'sc-platform',
     'shared':   'sc-shared',
   };
 
