@@ -46,7 +46,7 @@ The agent queries the knowledge base before acting. So instead of starting from 
 
 ```bash
 git clone https://github.com/Muni136/ai-journey.git
-cd ai-memory-vault
+cd ai-journey
 bash setup.sh
 ```
 
