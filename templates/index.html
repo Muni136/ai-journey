@@ -730,6 +730,18 @@
         ? `<span class="similarity-badge ${r.similarity >= 70 ? 'high' : ''}">${r.similarity}% match</span>`
         : '';
 
+      // Confidence badge
+      const confColors = { confirmed: '#22c55e', suspected: '#f59e0b', hypothesis: '#94a3b8' };
+      const confLabel  = { confirmed: '✓ confirmed', suspected: '~ suspected', hypothesis: '? hypothesis' };
+      const conf = r.confidence || 'suspected';
+      const confBadge = `<span style="font-size:0.7rem;padding:2px 6px;border-radius:4px;background:${confColors[conf]}22;color:${confColors[conf]};border:1px solid ${confColors[conf]}44">${confLabel[conf]}</span>`;
+      const corrobBadge = (r.corroboration_count || 1) >= 2
+        ? `<span style="font-size:0.7rem;padding:2px 6px;border-radius:4px;background:rgba(99,102,241,0.2);color:#a5b4fc">×${r.corroboration_count} corroborated</span>`
+        : '';
+      const reviewBadge = r.needs_review
+        ? `<span style="font-size:0.7rem;padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.2);color:#fca5a5">⚠ needs review</span>`
+        : '';
+
       // Store data — avoids passing raw content through onclick attribute
       window._cardData[i] = { content: r.content, tags: r.tags, type: r.type, scope: r.scope };
 
@@ -749,6 +761,7 @@
             <span class="scope-tag ${scopeClass}">${r.scope || 'unknown'}</span>
             <span class="type-tag">${r.type || ''}</span>
             <span class="tags-text" title="${escHtml(r.tags || '')}">${escHtml(r.tags || '')}</span>
+            ${confBadge}${corrobBadge}${reviewBadge}
             ${devBadge}
           </div>
           <div class="card-content truncated" id="content-${i}">${escHtml(truncated)}</div>

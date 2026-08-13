@@ -28,6 +28,12 @@ def format_row(row):
             d["updated_at_str"] = dt.strftime("%b %d, %Y %H:%M UTC")
         except Exception:
             d["updated_at_str"] = str(d["updated_at"])
+    # Defaults for new quality fields
+    d.setdefault("confidence", "suspected")
+    d.setdefault("corroboration_count", 1)
+    d.setdefault("times_surfaced", 0)
+    d.setdefault("times_cited", 0)
+    d.setdefault("needs_review", 0)
     return d
 
 
@@ -50,7 +56,8 @@ def fts_search(query, scope):
     """Step 1: exact keyword match via FTS index."""
     conn = get_db()
     sql = """
-        SELECT m.id, m.scope, m.type, m.tags, m.content, m.updated_at
+        SELECT m.id, m.scope, m.type, m.tags, m.content, m.updated_at,
+               m.confidence, m.corroboration_count, m.times_surfaced, m.needs_review
         FROM memories_fts f
         JOIN memories m ON m.id = f.rowid
         WHERE f.memories_fts MATCH ?
@@ -67,41 +74,61 @@ def fts_search(query, scope):
 
 
 def rag_search(query, scope):
-    """Step 2: semantic similarity via ChromaDB. Returns (results, error)."""
+    """Step 2: semantic similarity via ChromaDB with weighted scoring. Returns (results, error)."""
     try:
-        import chromadb
+        import chromadb, time
         client = chromadb.PersistentClient(path=CHROMA_PATH)
         collection = client.get_collection("ai_memory")
         where = {"scope": scope} if scope else None
         rag_results = collection.query(
             query_texts=[query],
-            n_results=8,
+            n_results=min(8 * 3, 24),  # fetch extra for re-ranking
             where=where,
             include=["documents", "metadatas", "distances"],
         )
         docs  = rag_results.get("documents", [[]])[0]
         metas = rag_results.get("metadatas", [[]])[0]
         dists = rag_results.get("distances",  [[]])[0]
-        results = []
+
+        CONF_WEIGHTS = {"confirmed": 1.0, "suspected": 0.7, "hypothesis": 0.4}
+        now_ts = int(time.time())
+
+        scored = []
         for doc, meta, dist in zip(docs, metas, dists):
-            ts = meta.get("updated_at", 0)
+            ts = int(meta.get("updated_at", 0))
+            base_sim = max(0.0, 1.0 - dist)
+            conf = meta.get("confidence", "suspected")
+            corrob = int(meta.get("corroboration_count", 1))
+            days_old = max(0, (now_ts - ts) / 86400)
+            recency_w = 1.0 / (1.0 + days_old * 0.02)
+            conf_w = CONF_WEIGHTS.get(conf, 0.7)
+            corrob_bonus = 1.2 if corrob >= 2 else 1.0
+            weighted = base_sim * conf_w * recency_w * corrob_bonus
+
             ts_str = ""
             if ts:
                 try:
+                    from datetime import datetime, timezone
                     dt = datetime.fromtimestamp(ts, tz=timezone.utc)
                     ts_str = dt.strftime("%b %d, %Y %H:%M UTC")
                 except Exception:
                     pass
-            results.append({
-                "id":             meta.get("db_id", ""),
-                "scope":          meta.get("scope", ""),
-                "type":           meta.get("type", ""),
-                "tags":           meta.get("tags", ""),
-                "content":        doc,
-                "updated_at":     ts,
-                "updated_at_str": ts_str,
-                "similarity":     round((1 - dist) * 100, 1),
-            })
+            scored.append((weighted, {
+                "id":                  meta.get("db_id", ""),
+                "scope":               meta.get("scope", ""),
+                "type":                meta.get("type", ""),
+                "tags":                meta.get("tags", ""),
+                "content":             doc,
+                "updated_at":          ts,
+                "updated_at_str":      ts_str,
+                "similarity":          round(base_sim * 100, 1),
+                "weighted_score":      round(weighted * 100, 1),
+                "confidence":          conf,
+                "corroboration_count": corrob,
+            }))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+        results = [r for _, r in scored[:8]]
         return results, None
     except Exception as e:
         return [], str(e)
@@ -126,7 +153,8 @@ def search():
             mode_used = "recent"
             conn = get_db()
             sql = """
-                SELECT id, scope, type, tags, content, updated_at
+                SELECT id, scope, type, tags, content, updated_at,
+                       confidence, corroboration_count, times_surfaced, needs_review
                 FROM memories
                 WHERE (stale_after IS NULL OR stale_after > unixepoch())
             """
@@ -251,8 +279,90 @@ def summarize():
     return jsonify({"bullets": bullets})
 
 
-@app.route("/stats")
-def stats():
+@app.route("/conflict", methods=["POST"])
+def conflict():
+    """Check if a new memory conflicts with existing ones before saving."""
+    body   = request.get_json(force=True)
+    text   = (body.get("content") or "").strip()
+    scope  = (body.get("scope")   or "").strip()
+    if not text:
+        return jsonify({"conflicts": [], "safe": True})
+    try:
+        import chromadb
+        client = chromadb.PersistentClient(path=CHROMA_PATH)
+        collection = client.get_collection("ai_memory")
+        where = {"scope": scope} if scope else None
+        results = collection.query(
+            query_texts=[text],
+            n_results=5,
+            where=where,
+            include=["documents", "metadatas", "distances"],
+        )
+        conflicts = []
+        for id_, doc, meta, dist in zip(
+            results["ids"][0], results["documents"][0],
+            results["metadatas"][0], results["distances"][0]
+        ):
+            if dist <= 0.25:  # similarity threshold
+                conflicts.append({
+                    "id":         id_,
+                    "scope":      meta.get("scope"),
+                    "confidence": meta.get("confidence", "suspected"),
+                    "distance":   round(dist, 3),
+                    "similarity": round((1 - dist) * 100, 1),
+                    "content":    doc[:300],
+                })
+        return jsonify({"conflicts": conflicts, "safe": len(conflicts) == 0})
+    except Exception as e:
+        return jsonify({"conflicts": [], "safe": True, "error": str(e)})
+
+
+@app.route("/corroborate", methods=["POST"])
+def corroborate():
+    """Increment corroboration_count for a row — called when a 2nd developer confirms the same fact."""
+    body = request.get_json(force=True)
+    row_id = body.get("id")
+    if not row_id:
+        return jsonify({"error": "id required"}), 400
+    conn = get_db()
+    conn.execute(
+        "UPDATE memories SET corroboration_count = corroboration_count + 1, confidence = CASE WHEN confidence = 'suspected' THEN 'confirmed' ELSE confidence END WHERE id = ?",
+        (row_id,)
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True})
+
+
+@app.route("/cite", methods=["POST"])
+def cite():
+    """Increment times_cited when a row was used in a fix/decision."""
+    body = request.get_json(force=True)
+    row_id = body.get("id")
+    if not row_id:
+        return jsonify({"error": "id required"}), 400
+    conn = get_db()
+    conn.execute("UPDATE memories SET times_cited = times_cited + 1 WHERE id = ?", (row_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True})
+
+
+@app.route("/flag-review", methods=["POST"])
+def flag_review():
+    """Flag a row as needing human review (contradiction suspected)."""
+    body = request.get_json(force=True)
+    row_id = body.get("id")
+    if not row_id:
+        return jsonify({"error": "id required"}), 400
+    conn = get_db()
+    conn.execute("UPDATE memories SET needs_review = 1 WHERE id = ?", (row_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True})
+
+
+
     try:
         conn = get_db()
         rows = conn.execute("""
