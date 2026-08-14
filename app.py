@@ -491,7 +491,53 @@ def stats_shared():
         return jsonify({"error": str(e), "total": 0, "by_developer": []})
 
 
-if __name__ == "__main__":
+@app.route("/api/savings")
+def api_savings():
+    import sqlite3 as _sq
+    tracker_db = os.path.expanduser("~/.ai-memory-vault/savings_tracker.db")
+    try:
+        conn = _sq.connect(tracker_db)
+        conn.row_factory = _sq.Row
+        rows = conn.execute(
+            "SELECT task_type, description, memory_hits, minutes_saved, tokens_saved, source "
+            "FROM task_savings ORDER BY id DESC"
+        ).fetchall()
+        conn.close()
+    except Exception:
+        rows = []
+
+    total_tasks   = len(rows)
+    total_minutes = sum(r["minutes_saved"] or 0 for r in rows)
+    total_tokens  = sum(r["tokens_saved"]  or 0 for r in rows)
+    avg_hits      = (sum(r["memory_hits"] or 0 for r in rows) / total_tasks) if total_tasks else 0
+
+    by_type = {}
+    for r in rows:
+        t = r["task_type"] or "general"
+        if t not in by_type:
+            by_type[t] = {"count": 0, "minutes": 0}
+        by_type[t]["count"]   += 1
+        by_type[t]["minutes"] += r["minutes_saved"] or 0
+
+    by_source = {}
+    for r in rows:
+        s = r["source"] or "unknown"
+        by_source[s] = by_source.get(s, 0) + 1
+
+    recent = [dict(r) for r in rows[:8]]
+
+    return jsonify({
+        "total_tasks":   total_tasks,
+        "total_minutes": total_minutes,
+        "total_tokens":  total_tokens,
+        "avg_hits":      avg_hits,
+        "by_type":       by_type,
+        "by_source":     by_source,
+        "recent":        recent,
+    })
+
+
+
     print("=" * 55)
     print("  AI Memory Vault — Demo Server")
     print("  Open: http://localhost:5001")

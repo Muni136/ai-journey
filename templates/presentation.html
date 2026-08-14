@@ -619,6 +619,10 @@
               <span class="afc-pill">RAG vectors</span>
               <span class="afc-pill">stale_after TTL</span>
             </div>
+            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:0.68rem; padding:3px 10px; border-radius:100px; background:#0d2a20; color:#34d399; border:1px solid #1e4035;">ChromaDB · <strong>$0</strong> · local · offline</span>
+              <span style="font-size:0.68rem; padding:3px 10px; border-radius:100px; background:#2a1f0d; color:#fcd34d; border:1px solid #4a3510;">DDB Native Search · <strong>$$</strong> · shared · team-wide</span>
+            </div>
           </div>
           <div class="af-card afc-tool">
             <div class="afc-icon">🔧</div>
@@ -720,7 +724,7 @@
           <div class="pt-left">
             <div class="pt-badge">3</div>
             <div>
-              <div class="pt-title">Full-Text Search (FTS)</div>
+              <div class="pt-title">Full-Text Search (FTS) <span style="font-size:0.7rem; font-weight:700; background:#0d2a20; color:#34d399; border:1px solid #1e4035; border-radius:100px; padding:2px 8px; margin-left:6px; vertical-align:middle;">$0</span></div>
               <div class="pt-sub">Keyword known, scope unclear · SQLite FTS index · faster than RAG</div>
             </div>
           </div>
@@ -737,7 +741,7 @@
           <div class="pt-left">
             <div class="pt-badge">4</div>
             <div>
-              <div class="pt-title">RAG — Semantic Search</div>
+              <div class="pt-title">RAG — ChromaDB Semantic Search <span style="font-size:0.7rem; font-weight:700; background:#0d2a20; color:#34d399; border:1px solid #1e4035; border-radius:100px; padding:2px 8px; margin-left:6px; vertical-align:middle;">$0</span></div>
               <div class="pt-sub">Fuzzy/conceptual · ChromaDB local · no network · fallback only</div>
             </div>
           </div>
@@ -754,15 +758,15 @@
       <div class="pyr-stats-row">
         <div class="pyr-stat-box green">
           <div class="psb-num">$0</div>
-          <div class="psb-label">No OpenAI · No Pinecone · No subscriptions · all-MiniLM-L6-v2 runs local</div>
+          <div class="psb-label">ChromaDB · FTS · SQLite<br>all-MiniLM-L6-v2 runs local — no subscriptions, no network</div>
+        </div>
+        <div class="pyr-stat-box" style="background:#1c1a10; border-color:#3d3010;">
+          <div class="psb-num" style="color:#fcd34d;">$$</div>
+          <div class="psb-label" style="color:#8b8060;">DDB Native Search<br>shared team store · scales with team · AWS pay-per-use</div>
         </div>
         <div class="pyr-stat-box">
           <div class="psb-num">&lt;100ms</div>
           <div class="psb-label">SQL + FTS · saves 20+ min of re-explanation per session</div>
-        </div>
-        <div class="pyr-stat-box">
-          <div class="psb-num">1–2s</div>
-          <div class="psb-label">RAG semantic · local ChromaDB · no network call</div>
         </div>
         <div class="pyr-stat-box green">
           <div class="psb-num"><span data-stat="rows">132+</span></div>
@@ -977,8 +981,133 @@
     </div>
   </section>
 
+  <!-- ═══ SLIDE 11 — SAVINGS DASHBOARD ═══ -->
+  <section class="section" id="s11">
+    <div class="section-inner">
+      <div class="slide-label">ROI</div>
+      <h2 class="section-title">Real Savings — Tracked Live</h2>
+      <p class="section-sub">Every completed task logged. Time saved, tokens avoided, source of truth.</p>
+
+      <!-- Big number row -->
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px;">
+        <div style="background:#111e19; border:1px solid #1e4035; border-radius:14px; padding:22px 18px; text-align:center;">
+          <div style="font-size:2.4rem; font-weight:800; color:#6ee7b7; line-height:1;" id="sv-tasks">—</div>
+          <div style="margin-top:6px; font-size:0.8rem; color:#6b7280;">Tasks logged</div>
+        </div>
+        <div style="background:#111e19; border:1px solid #1e4035; border-radius:14px; padding:22px 18px; text-align:center;">
+          <div style="font-size:2.4rem; font-weight:800; color:#6ee7b7; line-height:1;" id="sv-hours">—</div>
+          <div style="margin-top:6px; font-size:0.8rem; color:#6b7280;">Hours saved</div>
+        </div>
+        <div style="background:#111e19; border:1px solid #1e4035; border-radius:14px; padding:22px 18px; text-align:center;">
+          <div style="font-size:2.4rem; font-weight:800; color:#6ee7b7; line-height:1;" id="sv-tokens">—</div>
+          <div style="margin-top:6px; font-size:0.8rem; color:#6b7280;">Tokens avoided</div>
+        </div>
+        <div style="background:#111e19; border:1px solid #1e4035; border-radius:14px; padding:22px 18px; text-align:center;">
+          <div style="font-size:2.4rem; font-weight:800; color:#6ee7b7; line-height:1;" id="sv-hits">—</div>
+          <div style="margin-top:6px; font-size:0.8rem; color:#6b7280;">Avg memory hits / task</div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px;">
+
+        <!-- Task type breakdown -->
+        <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:14px; padding:22px;">
+          <div style="font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#6b7280; margin-bottom:16px;">Time Saved by Task Type</div>
+          <div id="sv-type-bars"></div>
+        </div>
+
+        <!-- Source breakdown -->
+        <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:14px; padding:22px;">
+          <div style="font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#6b7280; margin-bottom:16px;">Answer Source</div>
+          <div id="sv-source-bars"></div>
+        </div>
+
+      </div>
+
+      <!-- Recent tasks table -->
+      <div style="background:#1c1f2b; border:1px solid #2a2d3e; border-radius:14px; padding:22px;">
+        <div style="font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#6b7280; margin-bottom:16px;">Recent Tasks</div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.83rem;">
+            <thead>
+              <tr style="border-bottom:1px solid #2a2d3e;">
+                <th style="padding:8px 12px; text-align:left; color:#6b7280; font-weight:600;">Type</th>
+                <th style="padding:8px 12px; text-align:left; color:#6b7280; font-weight:600;">Description</th>
+                <th style="padding:8px 12px; text-align:right; color:#6b7280; font-weight:600;">Hits</th>
+                <th style="padding:8px 12px; text-align:right; color:#6b7280; font-weight:600;">Min saved</th>
+                <th style="padding:8px 12px; text-align:right; color:#6b7280; font-weight:600;">Tokens avoided</th>
+                <th style="padding:8px 12px; text-align:left; color:#6b7280; font-weight:600;">Source</th>
+              </tr>
+            </thead>
+            <tbody id="sv-recent-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
   <script>
-    // Progress bar
+  // ── Savings Dashboard ──────────────────────────────────────────────────────
+  (async () => {
+    try {
+      const r = await fetch('/api/savings');
+      const d = await r.json();
+
+      // Big numbers
+      document.getElementById('sv-tasks').textContent = d.total_tasks;
+      document.getElementById('sv-hours').textContent = (d.total_minutes / 60).toFixed(1) + 'h';
+      document.getElementById('sv-tokens').textContent = (d.total_tokens / 1000).toFixed(1) + 'K';
+      document.getElementById('sv-hits').textContent = d.avg_hits.toFixed(1);
+
+      // Task type bars
+      const maxMins = Math.max(...Object.values(d.by_type).map(v => v.minutes));
+      const typeColors = { investigation:'#6ee7b7', 'bug-fix':'#f87171', feature:'#a78bfa', architecture:'#60a5fa', general:'#fbbf24', upgrade:'#fb923c', onboarding:'#34d399' };
+      document.getElementById('sv-type-bars').innerHTML = Object.entries(d.by_type)
+        .sort((a,b) => b[1].minutes - a[1].minutes)
+        .map(([type, v]) => `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:0.8rem;">
+              <span style="color:#c5c9d8;">${type}</span>
+              <span style="color:#6b7280;">${(v.minutes/60).toFixed(1)}h · ${v.count} tasks</span>
+            </div>
+            <div style="background:#12141c; border-radius:4px; height:8px;">
+              <div style="background:${typeColors[type]||'#6ee7b7'}; width:${(v.minutes/maxMins*100).toFixed(1)}%; height:8px; border-radius:4px;"></div>
+            </div>
+          </div>`).join('');
+
+      // Source bars
+      const maxSrc = Math.max(...Object.values(d.by_source));
+      const srcColors = { 'local-memory':'#6ee7b7', ddb:'#60a5fa', jira:'#a78bfa', gitlab:'#f87171', 'base-model':'#fbbf24' };
+      document.getElementById('sv-source-bars').innerHTML = Object.entries(d.by_source)
+        .sort((a,b) => b[1] - a[1])
+        .map(([src, count]) => `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:0.8rem;">
+              <span style="color:#c5c9d8;">${src}</span>
+              <span style="color:#6b7280;">${count} tasks</span>
+            </div>
+            <div style="background:#12141c; border-radius:4px; height:8px;">
+              <div style="background:${srcColors[src]||'#6ee7b7'}; width:${(count/maxSrc*100).toFixed(1)}%; height:8px; border-radius:4px;"></div>
+            </div>
+          </div>`).join('');
+
+      // Recent tasks table
+      const typeTag = t => `<span style="background:${(typeColors[t]||'#6ee7b7')}22; color:${typeColors[t]||'#6ee7b7'}; border-radius:6px; padding:2px 8px; font-size:0.75rem; font-weight:600;">${t}</span>`;
+      document.getElementById('sv-recent-rows').innerHTML = d.recent.map(row => `
+        <tr style="border-bottom:1px solid #1e2130;">
+          <td style="padding:10px 12px;">${typeTag(row.task_type)}</td>
+          <td style="padding:10px 12px; color:#8b92a5; max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${row.description}">${row.description}</td>
+          <td style="padding:10px 12px; text-align:right; color:#6ee7b7; font-weight:600;">${row.memory_hits}</td>
+          <td style="padding:10px 12px; text-align:right; color:#c5c9d8;">${row.minutes_saved}</td>
+          <td style="padding:10px 12px; text-align:right; color:#c5c9d8;">${(row.tokens_saved/1000).toFixed(1)}K</td>
+          <td style="padding:10px 12px; color:#6b7280;">${row.source||'—'}</td>
+        </tr>`).join('');
+
+    } catch(e) { console.warn('savings dashboard:', e); }
+  })();
+  </script>
     window.addEventListener('scroll', () => {
       const h = document.documentElement;
       const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
