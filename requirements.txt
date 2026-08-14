@@ -1,3 +1,4 @@
 flask==3.1.0
 boto3
 chromadb
+sentence-transformers
