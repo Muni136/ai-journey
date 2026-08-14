@@ -29,8 +29,8 @@ aws s3 cp s3://<your-team-artifacts-bucket>/bin/onboard.sh /tmp/onboard.sh && ba
 ```
 
 **What it does (all prompted, all default Y):**
-1. Installs `boto3` + `chromadb` — skips if already installed (~1 min first time)
-2. Configures **Amazon Bedrock Titan Embeddings v2** as the embedding backend (approved service, ~$0.001/month)
+1. `pip install sentence-transformers chromadb` — skips if already installed (~2-3 min first time)
+2. Downloads all-MiniLM-L6-v2 model (~100MB, one-time, ~1-2 min)
 3. Full DDB pull → warms local ChromaDB with all team rows (~2 min)
 
 **Total: ~5-10 min** if Kiro + AWS SSO already configured.
