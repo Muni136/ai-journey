@@ -438,14 +438,14 @@
       <div class="slide-label">AI Memory Vault · Open Source</div>
       <h1 class="hero-title">AI Memory Vault<br><span>Persistent Knowledge for Faster Delivery</span></h1>
       <p class="hero-sub">What one developer knows, every developer benefits from. Instantly.</p>
-      <div class="hero-tag">🚀 Running today · No vendor fees for memory · bash setup.sh</div>
+      <div class="hero-tag">🚀 Running today · ChromaDB $0 local · DDB Native shared · bash setup.sh</div>
       <div class="hero-pills">
         <span class="pill green">✓ <span id="hero-rows">—</span> knowledge rows</span>
         <span class="pill green">✓ multiple services</span>
         <span class="pill green">✓ <span id="hero-devs">—</span> developers</span>
-        <span class="pill">SQLite · DynamoDB · ChromaDB</span>
+        <span class="pill">SQLite · ChromaDB · DynamoDB Native</span>
         <span class="pill">Kiro CLI · MCP</span>
-        <span class="pill">DynamoDB · your region</span>
+        <span class="pill">all-MiniLM-L6-v2 · local embeddings</span>
       </div>
     </div>
   </section>
@@ -803,11 +803,11 @@
         </div>
         <div class="faq-card">
           <div class="fq-q"><span class="fq-icon">🚀</span> Slows the AI?</div>
-          <div class="fq-a">SQL &lt;100ms. RAG 1-2s. <strong>Saves 20+ min of context per session.</strong> Net: significantly faster.</div>
+          <div class="fq-a">SQL &lt;100ms. ChromaDB RAG 1–2s local. DDB Native ~490ms. <strong>Saves 20+ min of context per session.</strong> Net: significantly faster.</div>
         </div>
         <div class="faq-card">
           <div class="fq-q"><span class="fq-icon">⚖️</span> Violates AI policy?</div>
-          <div class="fq-a">"Grounding" + "RAG" — <strong>enterprise platforms charge for this pattern.</strong> We built it ourselves at $0.</div>
+          <div class="fq-a">"Grounding" + "RAG" — <strong>enterprise platforms charge for this pattern.</strong> ChromaDB + SQLite at $0. DDB Native Search is pay-per-use in your own AWS account.</div>
         </div>
         <div class="faq-card">
           <div class="fq-q"><span class="fq-icon">🏃</span> Why not just Confluence?</div>
@@ -815,7 +815,7 @@
         </div>
         <div class="faq-card">
           <div class="fq-q"><span class="fq-icon">🔧</span> How do I start?</div>
-          <div class="fq-a">Configure your S3 bucket and AWS credentials, then:<br><code>bash setup.sh</code><br><strong>~15 min.</strong> Pulls scripts, steering files, and shared facts from DynamoDB. Restart Kiro when done.</div>
+          <div class="fq-a">Clone the repo and run:<br><code>bash setup.sh</code><br><strong>~15 min.</strong> Installs ChromaDB, steering files, pulls shared rows from DynamoDB. Restart Kiro when done.</div>
         </div>
       </div>
     </div>
