@@ -1003,8 +1003,8 @@
           <div style="margin-top:6px; font-size:0.8rem; color:#6b7280;">Tokens avoided</div>
         </div>
         <div style="background:#111e19; border:1px solid #1e4035; border-radius:14px; padding:22px 18px; text-align:center;">
-          <div style="font-size:2.4rem; font-weight:800; color:#6ee7b7; line-height:1;" id="sv-hits">—</div>
-          <div style="margin-top:6px; font-size:0.8rem; color:#6b7280;">Avg memory hits / task</div>
+          <div style="font-size:2.4rem; font-weight:800; color:#6ee7b7; line-height:1;" id="sv-devs">—</div>
+          <div style="margin-top:6px; font-size:0.8rem; color:#6b7280;">Developers using</div>
         </div>
       </div>
 
@@ -1059,7 +1059,12 @@
       document.getElementById('sv-tasks').textContent = d.total_tasks;
       document.getElementById('sv-hours').textContent = (d.total_minutes / 60).toFixed(1) + 'h';
       document.getElementById('sv-tokens').textContent = (d.total_tokens / 1000).toFixed(1) + 'K';
-      document.getElementById('sv-hits').textContent = d.avg_hits.toFixed(1);
+
+      // Developers — pull from DDB stats
+      fetch('/stats/shared').then(r=>r.json()).then(s=>{
+        const devCount = s.by_developer && s.by_developer.length ? s.by_developer.length : 2;
+        document.getElementById('sv-devs').textContent = devCount + '+';
+      }).catch(()=>{ document.getElementById('sv-devs').textContent = '2+'; });
 
       // Task type bars
       const maxMins = Math.max(...Object.values(d.by_type).map(v => v.minutes));
