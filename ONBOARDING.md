@@ -18,9 +18,30 @@ Every architectural decision, investigation finding, and confirmed behavior — 
 
 ---
 
-## One-Time Setup (~15 minutes)
+## One-Time Setup (~5–15 minutes)
 
-### Option A — S3-hosted artifacts (team setup)
+### Option A — Same-department developers (fastest)
+
+Already have Kiro + AWS SSO on the dev account configured? Ask your team lead for the onboard script location. One command (~5-10 min):
+
+```bash
+aws s3 cp s3://<your-team-artifacts-bucket>/bin/onboard.sh /tmp/onboard.sh && bash /tmp/onboard.sh
+```
+
+**What it does (all prompted, all default Y):**
+1. `pip install sentence-transformers chromadb` — skips if already installed (~2-3 min first time)
+2. Downloads all-MiniLM-L6-v2 model (~100MB, one-time, ~1-2 min)
+3. Full DDB pull → warms local ChromaDB with all team rows (~2 min)
+
+**Total: ~5-10 min** if Kiro + AWS SSO already configured.
+
+**Prerequisites:**
+- Active AWS SSO session: `aws sso login` (dev account)
+- Python 3.8+, ~300MB disk
+
+---
+
+### Option B — S3-hosted artifacts (team setup)
 
 If your team hosts artifacts in S3:
 
@@ -28,15 +49,17 @@ If your team hosts artifacts in S3:
 AI_MEMORY_BUCKET=your-s3-bucket AI_MEMORY_REGION=us-east-1 bash setup.sh
 ```
 
-### Option B — Local setup (individual)
+### Option C — Local setup (individual, no AWS required for memory)
 
 Clone this repo and run directly:
 
 ```bash
-git clone https://github.com/Muni136/ai-memory-vault.git ~/Downloads/ai-memory-vault-public
+git clone https://github.com/munikumar-pulikanti/ai-memory-vault.git ~/Downloads/ai-memory-vault-public
 cd ~/Downloads/ai-memory-vault-public
 bash setup.sh
 ```
+
+**Total: ~15 min** including model download.
 
 The script handles everything:
 - Creates `~/.ai-memory-vault/` directory structure
